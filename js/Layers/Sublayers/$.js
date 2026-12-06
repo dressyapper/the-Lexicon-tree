@@ -16,6 +16,9 @@ addLayer("$", {
 
 
     },
+    onPrestige() {
+
+    },
     color: "rgb(64, 255, 0)",
     glowColor: "rgb(255, 0, 0)",
     requires() {return new Decimal(0).add(new Decimal(1e20).pow(player["$"].total.sub(1)))}, // Can be a function that takes requirement increases into account

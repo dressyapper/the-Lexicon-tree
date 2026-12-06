@@ -69,7 +69,7 @@ addLayer("I", {
 
 
         if (hasMilestone("$", 1)) {
-            addPoints("$", player.I.infinities.div(100).min(1))
+            player["$"].points =player["$"].points.add(player.I.infinities.div(100).min(1))
         }
 
 
