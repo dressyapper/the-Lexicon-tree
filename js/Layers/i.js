@@ -259,10 +259,10 @@ addLayer("I", {
             done() {return player.I.infinities.gte(100)},
         },
         2: {
-            requirementDescription: "2000 Infinities",
+            requirementDescription: "Never Infinities",
             effectDescription: "Unlock the Infinity tree",
             unlocked() {return true},
-            done() {return player.I.points.gte(2000)},
+            done() {return false},
         },
     },
     buyables: {

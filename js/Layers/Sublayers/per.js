@@ -36,6 +36,9 @@ addLayer("%", {
         effect: {
             
         },
+
+        amtcap: new Decimal(50),
+
     }},
     color: "rgb(114, 114, 114)",
     glowColor: "rgb(255, 0, 0)",
@@ -102,12 +105,12 @@ addLayer("%", {
             body: "This layer includes upgrades that stay forever and is not a layer full of microtransations despite how the layer looks<br>",
         }
     },
-    upgrades: {
-        11: {
-            title: "& Love",
-            description: "Always show &",
-            cost: new Decimal(1),
-            unlocked() {return false},
+    milestones: {
+        2: {
+            requirementDescription: "200 Total %",
+            effectDescription: "",
+            unlocked() {return true},
+            done() {return player[this.layer].total.gte(200)},
         },
         
         
@@ -127,7 +130,7 @@ addLayer("%", {
             requirement() {
                 return player.I.infinities.gte(100)
             },
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid])},
+            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {
@@ -135,9 +138,15 @@ addLayer("%", {
                     }
                 }
                 else {
-                    player[this.layer].boost[this.layerid] = player[this.layer].boost[this.layerid].add(player[this.layer].points)
+                    if (player[this.layer].boost[this.layerid].add(player[this.layer].points).gte(player[this.layer].amtcap)) {
+                        player[this.layer].boost[this.layerid] = player[this.layer].amtcap
+                    }
+                    else {
+                        player[this.layer].boost[this.layerid] = player[this.layer].boost[this.layerid].add(player[this.layer].points)
+                    }
                     player[this.layer].points = new Decimal(0)
                 }
+
             },
             display() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
@@ -185,7 +194,7 @@ addLayer("%", {
             requirement() {
                 return player.I.infinities.gte(250)
             },
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid])},
+            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {
@@ -193,7 +202,12 @@ addLayer("%", {
                     }
                 }
                 else {
-                    player[this.layer].boost[this.layerid] = player[this.layer].boost[this.layerid].add(player[this.layer].points)
+                    if (player[this.layer].boost[this.layerid].add(player[this.layer].points).gte(player[this.layer].amtcap)) {
+                        player[this.layer].boost[this.layerid] = player[this.layer].amtcap
+                    }
+                    else {
+                        player[this.layer].boost[this.layerid] = player[this.layer].boost[this.layerid].add(player[this.layer].points)
+                    }
                     player[this.layer].points = new Decimal(0)
                 }
             },
@@ -240,7 +254,7 @@ addLayer("%", {
             requirement() {
                 return player.I.infinities.gte(500)
             },
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid])},
+            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {
@@ -248,7 +262,12 @@ addLayer("%", {
                     }
                 }
                 else {
-                    player[this.layer].boost[this.layerid] = player[this.layer].boost[this.layerid].add(player[this.layer].points)
+                    if (player[this.layer].boost[this.layerid].add(player[this.layer].points).gte(player[this.layer].amtcap)) {
+                        player[this.layer].boost[this.layerid] = player[this.layer].amtcap
+                    }
+                    else {
+                        player[this.layer].boost[this.layerid] = player[this.layer].boost[this.layerid].add(player[this.layer].points)
+                    }
                     player[this.layer].points = new Decimal(0)
                 }
             },
@@ -296,7 +315,7 @@ addLayer("%", {
             requirement() {
                 return player.I.infinities.gte(1000)
             },
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid])},
+            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {
@@ -304,7 +323,12 @@ addLayer("%", {
                     }
                 }
                 else {
-                    player[this.layer].boost[this.layerid] = player[this.layer].boost[this.layerid].add(player[this.layer].points)
+                    if (player[this.layer].boost[this.layerid].add(player[this.layer].points).gte(player[this.layer].amtcap)) {
+                        player[this.layer].boost[this.layerid] = player[this.layer].amtcap
+                    }
+                    else {
+                        player[this.layer].boost[this.layerid] = player[this.layer].boost[this.layerid].add(player[this.layer].points)
+                    }
                     player[this.layer].points = new Decimal(0)
                 }
             },
@@ -339,6 +363,10 @@ addLayer("%", {
                 "main-display",
                 "prestige-button",
                 "blank",
+                ["display-text", () => {
+                    return "% effects are capped at "+player["%"].amtcap+" % for each layer<br>(inserting will do nothing but take your %)"
+                }],
+                "blank",
                 "clickables",
                 "upgrades",
                 "blank",
@@ -355,7 +383,7 @@ addLayer("%", {
                 "blank",
             ],
     
-            unlocked() {return hasAchievement("Ach", 21)}
+            unlocked() {return player["%"].total.gte(200)}
         },
     },
 })

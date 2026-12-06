@@ -6,6 +6,7 @@ addLayer("Sach", {
         unlocked: true,
 		points: new Decimal(0),
         x: false,
+        luckdiv: 1,
     }},
     resource: "Achievement Points",
     color: "rgb(99, 99, 99)",
@@ -39,10 +40,13 @@ addLayer("Sach", {
             name: "Lucky I",
             done() {
                 let rng = Math.random()
-                return rng < 1/1e4
+                return rng < this.rng()
+            },
+            rng() {
+                return 1/1e4 * player.Sach.luckdiv
             },
             tooltip() {
-                let desc = "You have a 1 in 10000 chance at getting this every tick"
+                let desc = "You have a 1 in "+format(1/this.rng())+" chance at getting this every tick"
                 return desc
             },
             style() {
@@ -53,10 +57,13 @@ addLayer("Sach", {
             name: "Lucky II",
             done() {
                 let rng = Math.random()
-                return rng < 1/1e5
+                return rng < this.rng()
+            },
+            rng() {
+                return 1/1e5 * player.Sach.luckdiv
             },
             tooltip() {
-                let desc = "You have a 1 in 100000 chance at getting this every tick"
+                let desc = "You have a 1 in "+format(1/this.rng())+" chance at getting this every tick"
                 return desc
             },
             style() {
@@ -67,10 +74,13 @@ addLayer("Sach", {
             name: "Lucky III",
             done() {
                 let rng = Math.random()
-                return rng < 1/1e6
+                return rng < this.rng()
+            },
+            rng() {
+                return 1/1e6 * player.Sach.luckdiv
             },
             tooltip() {
-                let desc = "You have a 1 in 1000000 chance at getting this every tick"
+                let desc = "You have a 1 in "+format(1/this.rng())+" chance at getting this every tick"
                 return desc
             },
             style() {
@@ -81,10 +91,13 @@ addLayer("Sach", {
             name: "Lucky IV",
             done() {
                 let rng = Math.random()
-                return rng < 1/1e7
+                return rng < this.rng()
+            },
+            rng() {
+                return 1/1e7 * player.Sach.luckdiv
             },
             tooltip() {
-                let desc = "You have a 1 in 10000000 chance at getting this every tick"
+                let desc = "You have a 1 in "+format(1/this.rng())+" chance at getting this every tick"
                 return desc
             },
             style() {
@@ -95,10 +108,13 @@ addLayer("Sach", {
             name: "Lucky V",
             done() {
                 let rng = Math.random()
-                return rng < 1/1e8
+                return rng < this.rng()
+            },
+            rng() {
+                return 1/1e8 * player.Sach.luckdiv
             },
             tooltip() {
-                let desc = "You have a 1 in 100000000 chance at getting this every tick"
+                let desc = "You have a 1 in "+format(1/this.rng())+" chance at getting this every tick"
                 return desc
             },
             style() {
@@ -109,10 +125,13 @@ addLayer("Sach", {
             name: "Lucky VI",
             done() {
                 let rng = Math.random()
-                return rng < 1/1e9
+                return rng < this.rng()
+            },
+            rng() {
+                return 1/1e9 * player.Sach.luckdiv
             },
             tooltip() {
-                let desc = "You have a 1 in 1000000000 chance at getting this every tick"
+                let desc = "You have a 1 in "+format(1/this.rng())+" chance at getting this every tick"
                 return desc
             },
             style() {
@@ -133,6 +152,46 @@ addLayer("Sach", {
             style() {
 
             }
+        },
+    },
+    buyables: {
+        11: {
+            title: "Luck Booster",
+            description: "Lucky secret achievements are 1% more common<br>",
+            purchaseLimit() {
+                let limit = new Decimal(Infinity)
+
+  
+
+                return limit.floor()
+            },
+            unlocked() {return hasMilestone("$", 1)},
+            cost(x) {
+                return new Decimal(2).times(x.add(1))
+            },
+            display() {
+                if (this.purchaseLimit()) {
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " $" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "/"+format(this.purchaseLimit())+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x" 
+                }
+                else {
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " $" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+            },
+            canAfford() {
+                return player["$"].points.gte(this.cost())
+            },
+            buy() {
+                if (this.canAfford()){
+                    player["$"].points = player["$"].points.sub(this.cost())
+                    setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+                }
+            },
+            effect(x) {
+                let eff = 1.01 ** x
+
+                player.Sach.luckdiv = eff
+                return eff
+            },
         },
     },
     clickables: {
@@ -179,6 +238,8 @@ addLayer("Sach", {
         "˙": {
             content: [
                 ["achievement", [99990]],
+
+                "buyables",
 
             ],
         }
