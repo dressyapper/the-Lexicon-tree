@@ -377,13 +377,17 @@ function validateThemes() {
 	if (!player || !tmp["Ach"]) return
 
 	let validate = {
+		goodluck: hasAchievement("Sach", "99991") && hasAchievement("Sach", "99992") && hasAchievement("Sach", "99993") && hasAchievement("Sach", "99994") && hasAchievement("Sach", "99995") && hasAchievement("Sach", "99996"),
+
 		Alphabet: true,
 		Black: hasAchievement("Ach", 13),
 		Christmas: hasAchievement("Ach", 26),
 		Diamond: hasAchievement("Ach", 41),
 		Energized: hasAchievement("Ach", 51),
 		Fish: hasAchievement("Ach", 63),
-		Galaxy: hasAchievement("Ach", 72)
+		Galaxy: hasAchievement("Ach", 72),
+		Hydrogen: hasAchievement("Ach", 76),
+		Infinity: hasAchievement("Ach", 81),
 	}
 
 	for (i in validate) {
@@ -420,7 +424,7 @@ function onSwitchTab(tab) {
 	
 }
 
-function colorSubtract(v1,v2,x) {
+function colorSubtract(v1,v2) {
 	let c1 = [v1.split(",")[0].slice(4,v1.split(",")[0].length),v1.split(",")[1],v1.split(",")[2].slice(0,v1.split(",")[2].length-1)]
 	let c2 = [v2.split(",")[0].slice(4,v2.split(",")[0].length),v2.split(",")[1],v2.split(",")[2].slice(0,v2.split(",")[2].length-1)]
 

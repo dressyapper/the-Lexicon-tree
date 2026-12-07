@@ -1,5 +1,5 @@
 // ************ Themes ************
-var themes =  ["default", "goodluck"]
+var themes =  ["default"]
 
 var colors = {
 	//Normal
@@ -16,14 +16,14 @@ var colors = {
 
 	//secret
 	goodluck: {
-		1: "#ffffff",//Branch color 1
-		2: "#bfbfbf",//Branch color 2
-		3: "#7f7f7f",//Branch color 3
-		color: "#dfdfdf",
-		points: "#ffffff",
-		locked: "#bf8f8f",
-		background: "#0f0f0f",
-		background_tooltip: "rgba(0, 0, 0, 0.75)",
+		1: "rgba(0,0,0,0)",//Branch color 1
+		2: "rgba(0,0,0,0)",//Branch color 2
+		3: "rgba(0,0,0,0)",//Branch color 3
+		color: "rgba(0,0,0,0)",
+		points: "rgba(0,0,0,0)",
+		locked: "rgba(0,0,0,0)",
+		background: "rgba(0,0,0,0)",
+		background_tooltip: "rgba(0,0,0,0)",
 	},
 
 	//layers
@@ -97,6 +97,27 @@ var colors = {
 		background: "rgb(0, 0, 0)",
 		background_tooltip: " rgba(0, 0, 75, 0.75)",
 	},
+	Hydrogen: {
+		1: "rgb(195, 0, 255)",
+		2: "rgb(255,255,255)",
+		3: "rgb(255,255,255)",
+		color: "rgb(255, 127, 255)",
+		points: "rgb(255, 255, 255)",
+		locked: "rgb(41, 36, 0)",
+		background: "rgb(89, 0, 255)",
+		background_tooltip: " rgba(0, 0, 75, 0.75)", 
+	},
+	Infinity: {
+		1: "#ffffff",//Branch color 1
+		2: "#bfbfbf",//Branch color 2
+		3: "#7f7f7f",//Branch color 3
+		color: "#dfdfdf",
+		points: "#ffffff",
+		locked: "#bf8f8f",
+		background: "linear-gradient(0deg, rgb(0, 0, 0) 0%, white 51%, rgba(0, 0, 0, 1) 100%)",
+		background_tooltip: "rgba(0, 0, 0, 0.75)",
+	},
+
 }
 function changeTheme() {
 	colors_theme = colors[options.theme || "default"];
@@ -145,6 +166,29 @@ function specialThemeFX() {
 				}
 				else {
 					document.body.style.setProperty('--background', "black");
+				}
+			}
+
+
+		})
+		
+	}
+	if (options.theme == "Infinity") {
+		let loop = setInterval(() => {
+
+			if (options.theme != "Infinity") {
+				clearInterval(loop)
+			}
+			else {
+				if (player.currentTab != "none") {
+					document.body.style.setProperty('--background', "linear-gradient(0deg, rgb(0, 0, 0) 0%, "+colorSubtract(tmp[player.currentTab].color, "rgb(75,75,75)")+" 51%, rgba(0, 0, 0, 1) 100%)");
+					document.body.style.setProperty('--points', colorSubtract(tmp[player.currentTab].color, "rgb(-100,-100,-100)"));
+					document.body.style.setProperty('--color', colorSubtract(tmp[player.currentTab].color, "rgb(-25,-25,-25)"));
+				}
+				else {
+					document.body.style.setProperty('--background', "#0f0f0f");
+					document.body.style.setProperty('--points', "white");
+					document.body.style.setProperty('--color', "#dfdfdf");
 				}
 			}
 
