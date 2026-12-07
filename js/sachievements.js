@@ -235,7 +235,7 @@ addLayer("Sach", {
     
             unlocked() {return true}
         },
-        "˙": {
+        ".": {
             content: [
                 ["achievement", [99990]],
 

@@ -298,9 +298,11 @@ function maxTickLength() {
 // you can cap their current resources with this.
 function fixOldSave(oldVersion){
 	if (localStorage.getItem("The-Alphabet-Tree-me") || getModID() != 'The-Lexicon-Tree-me') {
-		localStorage.setItem('The-Lexicon-Tree-me', localStorage.getItem("The-Alphabet-Tree-me"))
-		localStorage.setItem('The-Lexicon-Tree-me_options', localStorage.getItem("The-Alphabet-Tree-me_options"))
-		location.reload()
+		if (confirm("Are you sure you want to switch to your old Alphabet Tree Save? You could risk losing lots of progress? Otherwise validation will occur as normal.")) {
+			localStorage.setItem('The-Lexicon-Tree-me', localStorage.getItem("The-Alphabet-Tree-me"))
+			localStorage.setItem('The-Lexicon-Tree-me_options', localStorage.getItem("The-Alphabet-Tree-me_options"))
+			location.reload()
+		}
 	}
 
 
@@ -312,6 +314,9 @@ function fixOldSave(oldVersion){
 	}
 	if (typeof player.F.productname == "object") {
 		player.F.productname = ""
+	}
+	if (player.subtabs.Sach.mainTabs == '˙') {
+		player.subtabs.Sach.mainTabs = "."
 	}
 }
 
