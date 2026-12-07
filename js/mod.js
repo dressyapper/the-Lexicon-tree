@@ -315,9 +315,6 @@ function fixOldSave(oldVersion){
 	if (typeof player.F.productname == "object") {
 		player.F.productname = ""
 	}
-	if (player.subtabs.Sach.mainTabs == '˙') {
-		player.subtabs.Sach.mainTabs = "."
-	}
 }
 
 function changeUpgSize(size) {

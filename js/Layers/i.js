@@ -35,19 +35,13 @@ addLayer("I", {
         let i = new Decimal(1)
 
         i = i.times(buyableEffect("I", 11))
+        if (hasUpgrade("I", 25)) i = i.times(3)
 
 
 
         player.I.infgain = i
     },
     onPrestige(gain) {
-        if (hasUpgrade("$", 12)) {
-            let ind = player.$.upgrades.indexOf(12)
-            if (ind != -1) {
-                player.$.upgrades.splice(ind, 1)
-                player.$.points = player.$.points.add(2)
-            }
-        }
         if (hasUpgrade("$", 16)) {
             let ind = player.$.upgrades.indexOf(16)
             if (ind != -1) {
@@ -64,6 +58,7 @@ addLayer("I", {
         }
 
         player["&"].points = new Decimal(0)
+        player["&"].upgrades = []
         setBuyableAmount("B", 11, new Decimal(0))
         setBuyableAmount("B", 12, new Decimal(0))
 
@@ -248,7 +243,13 @@ addLayer("I", {
             title: "Cost Increase Infinity",
             description() {return "1e60x &"},
             cost: new Decimal(2),
-            unlocked() {return hasUpgrade("I", 22)},
+            unlocked() {return hasUpgrade("I", 23)},
+        },
+        25: {
+            title: "Doublfinity",
+            description() {return "3x Infinity gain"},
+            cost: new Decimal(5),
+            unlocked() {return hasUpgrade("I", 24)},
         },
     },
     milestones: {
@@ -259,7 +260,7 @@ addLayer("I", {
             done() {return player.I.infinities.gte(100)},
         },
         2: {
-            requirementDescription: "Never Infinities",
+            requirementDescription: "NO Infinities",
             effectDescription: "Unlock the Infinity tree",
             unlocked() {return true},
             done() {return false},

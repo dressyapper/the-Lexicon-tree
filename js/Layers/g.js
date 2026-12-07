@@ -1527,11 +1527,9 @@ addLayer("G", {
         12: {
             name: "Generator A",
             challengeDescription() { 
-                if (challengeCompletions("G",11)) {
-                    let x = "B-F divides LP gain by alot but A boosts LP (scales with challenge)"
+                let x = "B-F divides LP gain by alot but A boosts LP (scales with challenge)"
 
-                    return x+"<br>"+challengeCompletions("G",this.id)+"/"+this.completionLimit
-                }
+                return x+"<br>"+challengeCompletions("G",this.id)+"/"+this.completionLimit
             },
             goalDescription() {
                 return "Get "+format(new Decimal(1e25).times(new Decimal(1e8).pow(challengeCompletions(this.layer, this.id)).add(1)))+" LP"

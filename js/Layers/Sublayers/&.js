@@ -184,6 +184,12 @@ addLayer("&", {
             cost: new Decimal("1e720"),
             unlocked() {return player.H.total.gte(1000)},
         },
+        84: {
+            title: "AutoFactory",
+            description: "Autobuy Factories as soon as you can reset for them",
+            cost: new Decimal("1e700"),
+            unlocked() {return player.I.infinities.gte(10)},
+        },
 
     },
     milestones: {

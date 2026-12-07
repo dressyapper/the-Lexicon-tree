@@ -196,6 +196,9 @@ addLayer("F", {
             return false
         }
     },
+    autoPrestige() {
+        return hasUpgrade("&", 84)
+    },
     onPrestige() {
         let upg = player.F.upgrades
         player.F.energydrink = new Decimal(0)
@@ -236,6 +239,8 @@ addLayer("F", {
         return mult
     },
     doReset(reset) {
+        let trade = structuredClone(player[this.layer].currentTrading)
+        if (layers[reset].row == this.row && hasUpgrade("&", 84))
         if (layers[reset].row <= this.row) return 
 
         let keep = ["productname"]
@@ -249,7 +254,11 @@ addLayer("F", {
 
         if (layers[reset].row != this.row) {upgs = []}
 
+        console.log(trade)
+
+            if (hasUpgrade("&", 84)) keep.push("currentTrading")
         layerDataReset(this.layer, keep)
+        if (hasUpgrade("&", 84)) player[this.layer].currentTrading = trade
 
         player.F.upgrades = upgs
 
@@ -982,7 +991,7 @@ addLayer("F", {
                 return "Reroll current traders which clears trades"
             },
             unlocked() {
-                return hasUpgrade("F", 36)
+                return hasUpgrade("F", 36) || hasUpgrade("&", 84)
             },
         },
         21: {
@@ -1000,7 +1009,7 @@ addLayer("F", {
                 return layerF.trading[player.F.companies[0]].description()
             },
             unlocked() {
-                return hasUpgrade("F", 36)
+                return hasUpgrade("F", 36) || hasUpgrade("&", 84)
             },
             style() {
                 if (player.F.currentTrading.includes(player.F.companies[0])) {
@@ -1031,7 +1040,7 @@ addLayer("F", {
                 return layerF.trading[player.F.companies[1]].description()
             },
             unlocked() {
-                return hasUpgrade("F", 36)
+                return hasUpgrade("F", 36) || hasUpgrade("&", 84)
             },
             style() {
                 if (player.F.currentTrading.includes(player.F.companies[1])) {
@@ -1062,7 +1071,7 @@ addLayer("F", {
                 return layerF.trading[player.F.companies[2]].description()
             },
             unlocked() {
-                return hasUpgrade("F", 36)
+                return hasUpgrade("F", 36) || hasUpgrade("&", 84)
             },
             style() {
                 if (player.F.currentTrading.includes(player.F.companies[2])) {
@@ -1174,7 +1183,7 @@ addLayer("F", {
 
             ],
     
-            unlocked() {return hasUpgrade("F", 36)}
+            unlocked() {return hasUpgrade("F", 36) || hasUpgrade("&", 84)}
         },
         "Factory+": {
             content: [
@@ -1214,7 +1223,7 @@ let layerF = {
         let mod = Object.keys(layerF.trading)
         let list = []
         player.F.companies = []
-        player.F.currentTrading = []
+        //player.F.currentTrading = []
 
         mod.forEach((str, ind) => {
             list.push(str)
