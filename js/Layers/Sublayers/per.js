@@ -4,33 +4,38 @@ addLayer("%", {
     position: 1, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
     startData() { return {
         points: new Decimal(0),
+        percension: new Decimal(0),
+        totalpercension: new Decimal(0),
         unlocked: true,
         shown: false,
+        resets: new Decimal(0),
 
         boostunlock: {
             lp: false,
             a: false,
             "&": false,
-            a: false,
             b: false,
             c: false,
             d: false,
             e: false,
             f: false,
             g: false,
+            h: false,
+            i: false,
         },
 
         boost: {
             lp: new Decimal(0),
             a: new Decimal(0),
             "&": new Decimal(0),
-            a: new Decimal(0),
             b: new Decimal(0),
             c: new Decimal(0),
             d: new Decimal(0),
             e: new Decimal(0),
             f: new Decimal(0),
             g: new Decimal(0),
+            h: new Decimal(0),
+            i: new Decimal(0),
         },
         
         effect: {
@@ -38,6 +43,7 @@ addLayer("%", {
         },
 
         amtcap: new Decimal(50),
+        formulaexp: new Decimal(308)
 
     }},
     color: "rgb(114, 114, 114)",
@@ -58,12 +64,45 @@ addLayer("%", {
         player[this.layer].effect.f = clickableEffect("%",81)
         player[this.layer].effect.g = clickableEffect("%",91)
         player[this.layer].effect.h = clickableEffect("%",101)
+        player[this.layer].effect.i = clickableEffect("%",111)
+    },
+    setvariables() {
+        //formulaexp
+        let exp = new Decimal(308)
+
+        exp = exp.div(buyableEffect("%", 11))
+
+        player[this.layer].formulaexp = exp
 
 
+
+
+        //amtcap
+        let cap = new Decimal(50)
+
+        if (hasMilestone("%", 3)) cap = cap.add(25)
+
+        player["%"].amtcap = cap
 
     },
+    passiveGeneration() {
+        function cangenerate() {
+            let cangen = true
+
+
+            return cangen
+        }
+        let pg = new Decimal(0)
+
+        if (hasMilestone("%", 2)) pg = pg.add(0.01)
+
+        if (!cangenerate()) {
+            pg = new Decimal(0)
+        }
+        return pg
+    },
     getResetGain() {
-        let req = new Decimal(player.points.add(1).log(10)).div(308)
+        let req = new Decimal(player.points.add(1).log(10)).div(player[this.layer].formulaexp)
         return req
     },
     getNextAt() {
@@ -102,20 +141,117 @@ addLayer("%", {
     infoboxes: {
         format: {
             title: "Perma",
-            body: "This layer includes upgrades that stay forever and is not a layer full of microtransations despite how the layer looks<br>",
         }
     },
     milestones: {
-        2: {
+        1: {
             requirementDescription: "200 Total %",
-            effectDescription: "",
+            effectDescription: "Unlock Percension",
             unlocked() {return true},
             done() {return player[this.layer].total.gte(200)},
+        },
+        2: {
+            requirementDescription: "First reset",
+            effectDescription: "Generate 1% of your %",
+            unlocked() {return player["%"].totalpercension.gte(1)},
+            done() {return player["%"].resets.gte(1)},
+        },
+        3: {
+            requirementDescription: "Second reset",
+            effectDescription: "+25 % cap",
+            unlocked() {return player["%"].totalpercension.gte(1)},
+            done() {return player["%"].resets.gte(2)},
         },
         
         
     },
+    buyables: {
+        11: {
+            title: "% Multi booster",
+            description() {return "% formula goes from log10(x+1)/"+format(player["%"].formulaexp.div(this.effect(new Decimal(getBuyableAmount("%",11)))))+" to log10(x+1)/"+format(player["%"].formulaexp.div(this.effect(new Decimal(getBuyableAmount("%",11)).add(1))))},
+            purchaseLimit() {
+                let limit = new Decimal(25)
+
+                return limit.floor()
+            },
+            unlocked() {return player["%"].totalpercension.gte(1)},
+            cost(x) {
+                return x.add(1).pow(1.2).div(2).floor().max(1)
+            },
+            display() {
+                if (this.purchaseLimit()) {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " %%" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "/"+format(this.purchaseLimit())+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x" 
+                }
+                else {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " %%" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+            },
+            canAfford() {
+                return player[this.layer].percension.gte(this.cost())
+            },
+            buy() {
+                if (player[this.layer].percension.sub(this.cost()).gte(0)){
+                    player[this.layer].percension = player[this.layer].percension.sub(this.cost())
+                    setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+                }
+            },
+            effect(x) {
+                let eff = new Decimal(1.15).pow(x)
+                return eff
+            },
+        },
+    },
     clickables: {
+        "99991": {
+            title() {
+                return "Reset % for 1 %%"
+
+            },
+            canClick() {return player["%"].total.gte(200)},
+            onClick() {
+                if (player["%"].total.gt(200)) {
+                    player["%"].boost.lp = new Decimal(0)
+                    player["%"].boost.a = new Decimal(0)
+                    player["%"].boost["&"] = new Decimal(0)
+                    player["%"].boost.b = new Decimal(0)
+                    player["%"].boost.c = new Decimal(0)
+                    player["%"].boost.d = new Decimal(0)
+                    player["%"].boost.e = new Decimal(0)
+                    player["%"].boost.f = new Decimal(0)
+                    player["%"].boost.g = new Decimal(0)
+                    player["%"].boost.h = new Decimal(0)
+                    player["%"].boost.i = new Decimal(0)
+                    player["%"].total = new Decimal(0)
+                    player["%"].points = new Decimal(0)
+
+                    player["%"].percension = player["%"].percension.add(1)
+                    player["%"].totalpercension = player["%"].totalpercension.add(1)
+                    player["%"].resets = player["%"].resets.add(1)
+                }
+                else {
+                    
+                }
+
+            },
+            display() {
+                return "<h4>You need 200 total % to reset<br>You are "+format(player["%"].total.div(200).times(100))+"% of the way there</h4>"
+            },
+
+            style() {
+                if (this.canClick()) {
+                    x = {
+                        width: "250px",
+                        backgroundColor: "lightblue"
+                    }
+                }
+                else {
+                    x = {
+                        width: "250px",
+                    }
+                }
+                return x
+            }
+        },
         11: {
             layerid: "lp",
             title() {
@@ -367,7 +503,7 @@ addLayer("%", {
                     return "% effects are capped at "+player["%"].amtcap+" % for each layer<br>(inserting will do nothing but take your %)"
                 }],
                 "blank",
-                "clickables",
+                ["clickables", [1,2,3,4,5,6,7,8,9,10,11,12]],
                 "upgrades",
                 "blank",
                 ["infobox", "format"],
@@ -383,7 +519,23 @@ addLayer("%", {
                 "blank",
             ],
     
-            unlocked() {return player["%"].total.gte(200)}
+            unlocked() {return true}
+        },
+        "Percension": {
+            content: [
+                "main-display",
+                ["display-text", function() { 
+                    return 'You have <h2 style="color: lightblue; text-shadow: 0px 0px 10px lightblue; display: inline;">' + format(player[this.layer].percension, 2) + '</h2><span> %%</span>';
+                }],
+                "blank",
+                "prestige-button",
+                "blank",
+                ["clickable", [99991]],
+                "blank",
+                "buyables",
+            ],
+    
+            unlocked() {return hasMilestone("%", 1)}
         },
     },
 })
