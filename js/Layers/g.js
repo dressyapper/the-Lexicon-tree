@@ -224,6 +224,9 @@ addLayer("G", {
     }},
     color: "rgb(127, 0, 255)",
     milestonePopups: true,
+    autoUpgrade() {
+        return hasUpgrade("&", 21)
+    },
     update(diff) {
         if (inChallenge("G", 11)) {
             if (challengeCompletions("G", 11) == 0) {

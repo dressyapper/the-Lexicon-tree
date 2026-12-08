@@ -81,6 +81,9 @@ addLayer("%", {
         let cap = new Decimal(50)
 
         if (hasMilestone("%", 3)) cap = cap.add(25)
+        if (hasMilestone("%", 5)) cap = cap.add(50)
+        if (hasMilestone("%", 7)) cap = cap.add(75)
+        if (hasMilestone("%", 9)) cap = cap.add(100)
 
         player["%"].amtcap = cap
 
@@ -94,7 +97,11 @@ addLayer("%", {
         }
         let pg = new Decimal(0)
 
-        if (hasMilestone("%", 2)) pg = pg.add(0.01)
+        if (hasMilestone("%", 2)) pg = new Decimal(0.01)
+        if (hasMilestone("%", 4)) pg = new Decimal(0.05)
+        if (hasMilestone("%", 6)) pg = new Decimal(0.10)
+        if (hasMilestone("%", 8)) pg = new Decimal(0.25)
+        if (hasMilestone("%", 10)) pg = new Decimal(0.50)
 
         if (!cangenerate()) {
             pg = new Decimal(0)
@@ -162,6 +169,49 @@ addLayer("%", {
             unlocked() {return player["%"].totalpercension.gte(1)},
             done() {return player["%"].resets.gte(2)},
         },
+        4: {
+            requirementDescription: "Third reset",
+            effectDescription: "Generate 5% of your %",
+            unlocked() {return player["%"].totalpercension.gte(1)},
+            done() {return player["%"].resets.gte(3)},
+        },
+        5: {
+            requirementDescription: "Fourth reset",
+            effectDescription: "+50 % cap",
+            unlocked() {return player["%"].totalpercension.gte(1)},
+            done() {return player["%"].resets.gte(4)},
+        },
+        6: {
+            requirementDescription: "Fifth reset",
+            effectDescription: "Generate 10% of your %",
+            unlocked() {return player["%"].totalpercension.gte(1)},
+            done() {return player["%"].resets.gte(5)},
+        },
+        7: {
+            requirementDescription: "Sixth reset",
+            effectDescription: "+75 % cap",
+            unlocked() {return player["%"].totalpercension.gte(1)},
+            done() {return player["%"].resets.gte(6)},
+        },
+        8: {
+            requirementDescription: "Seventh reset",
+            effectDescription: "Generate 25% of your %",
+            unlocked() {return player["%"].totalpercension.gte(1)},
+            done() {return player["%"].resets.gte(7)},
+        },
+        9: {
+            requirementDescription: "Eighth reset",
+            effectDescription: "+100 % cap",
+            unlocked() {return player["%"].totalpercension.gte(1)},
+            done() {return player["%"].resets.gte(8)},
+        },
+        10: {
+            requirementDescription: "Ninth reset",
+            effectDescription: "Generate 50% of your %",
+            unlocked() {return player["%"].totalpercension.gte(1)},
+            done() {return player["%"].resets.gte(9)},
+        },
+
         
         
     },

@@ -13,7 +13,7 @@ addLayer("H", {
         return req
     },
     autoUpgrade() {
-        return false
+        return hasUpgrade("&", 22)
     }, // Can be a function that takes requirement increases into account
     resource: "H", // Name of prestige currency
     baseResource: "GPS", // Name of resource prestige is based on

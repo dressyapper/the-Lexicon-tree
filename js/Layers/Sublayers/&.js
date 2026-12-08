@@ -127,6 +127,18 @@ addLayer("&", {
             cost: new Decimal("1e600"),
             unlocked() {return hasAchievement("Ach", 72)},
         },
+        21: {
+            title: "Automator 7",
+            description: "Automate G upgrades",
+            cost: new Decimal("1e720"),
+            unlocked() {return hasAchievement("Ach", 76)},
+        },
+        22: {
+            title: "Automator 8",
+            description: "Automate H upgrades",
+            cost: new Decimal("1e900"),
+            unlocked() {return hasAchievement("Ach", 81)},
+        },
 
         71: {
             title: "B Buyable Automator",
@@ -190,6 +202,12 @@ addLayer("&", {
             cost: new Decimal("1e700"),
             unlocked() {return player.I.infinities.gte(10)},
         },
+        91: {
+            title: "Best factory?",
+            description: "Factories no longer reset anything",
+            cost: new Decimal("1e740"),
+            unlocked() {return player.I.infinities.gte(1000)},
+        },
 
     },
     milestones: {
@@ -221,7 +239,7 @@ addLayer("&", {
                     }
                 }],
                 "blank",
-                ["upgrades", [1]],
+                ["upgrades", [1,2,3,4]],
                 "blank",
                 ["infobox", "format"],
             ],
@@ -242,7 +260,7 @@ addLayer("&", {
                     }
                 }],
                 "blank",
-                ["upgrades", [7,8]],
+                ["upgrades", [7,8,9]],
                 "blank",
                 ["infobox", "format"],
             ],

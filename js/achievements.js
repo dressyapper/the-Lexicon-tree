@@ -703,6 +703,17 @@ addLayer("Ach", {
                 return desc
             },
         },
+        85: {
+            name: "I AM AUTOMATION",
+            done() {
+                return player["&"].upgrades.length == 17
+            },
+            tooltip() {
+                let desc = "Get 17 & upgrades"
+                return desc
+            },
+        },
+        
         
     },
     pointeff() {

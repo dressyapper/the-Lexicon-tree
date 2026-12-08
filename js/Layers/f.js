@@ -200,6 +200,7 @@ addLayer("F", {
         return hasUpgrade("&", 84)
     },
     onPrestige() {
+        if (hasUpgrade("&", 91)) return
         let upg = player.F.upgrades
         player.F.energydrink = new Decimal(0)
         player.F.product = new Decimal(0)
