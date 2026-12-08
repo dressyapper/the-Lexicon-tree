@@ -239,8 +239,6 @@ addLayer("F", {
         return mult
     },
     doReset(reset) {
-        let trade = structuredClone(player[this.layer].currentTrading)
-        if (layers[reset].row == this.row && hasUpgrade("&", 84))
         if (layers[reset].row <= this.row) return 
 
         let keep = ["productname"]
@@ -254,11 +252,7 @@ addLayer("F", {
 
         if (layers[reset].row != this.row) {upgs = []}
 
-        console.log(trade)
-
-            if (hasUpgrade("&", 84)) keep.push("currentTrading")
         layerDataReset(this.layer, keep)
-        if (hasUpgrade("&", 84)) player[this.layer].currentTrading = trade
 
         player.F.upgrades = upgs
 
