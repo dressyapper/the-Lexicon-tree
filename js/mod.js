@@ -158,6 +158,7 @@ function getPointGen() {
 	if (hasUpgrade("I", 12)) gain = gain.times(upgradeEffect("I", 12))
 	if (hasUpgrade("I", 16)) gain = gain.times(upgradeEffect("I", 16))
 	if (hasUpgrade("I", 23)) gain = gain.times(1e15)
+	if (hasUpgrade("I", 26)) gain = gain.times(1e30)
 	
 
 

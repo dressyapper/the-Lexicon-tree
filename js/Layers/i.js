@@ -251,6 +251,12 @@ addLayer("I", {
             cost: new Decimal(5),
             unlocked() {return hasUpgrade("I", 24)},
         },
+        26: {
+            title: "Factorinfinity",
+            description() {return "1e30x LP"},
+            cost: new Decimal(10),
+            unlocked() {return hasUpgrade("I", 25)},
+        },
     },
     milestones: {
         1: {
