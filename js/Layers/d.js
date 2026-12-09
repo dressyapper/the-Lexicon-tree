@@ -60,10 +60,6 @@ addLayer("D", {
     gainExp() { // Calculate the exponent on main currency from bonuses
         return new Decimal(1)
     },
-    effect() {
-        let effect = player.B.total.pow(0.1).add(1)
-        return new Decimal(0)
-    },
     onPrestige() {
         player.D.ddunlock = true
         if (player.D.mode != "Nil") {
@@ -97,12 +93,16 @@ addLayer("D", {
         return player[this.layer].shown
     }, 
     cap() {
-        return new Decimal(100000)
+        let cap = new Decimal(100000)
+
+        cap = cap.times((new Decimal(player["%"] ? new Decimal(player["%"].effect.d).add(1) : 1)))
+
+        return cap
     },
     effect() {
         let effect = new Decimal(1.15).pow(player.D.total)
         if (effect.gte(tmp.D.cap)) {
-            effect = new Decimal(100000).add(new Decimal(10).pow(player.D.total.pow(0.01)))
+            effect = new Decimal(tmp.D.cap).add(new Decimal(10).pow(player.D.total.pow(0.01)))
             return effect
         }
         else {

@@ -9,87 +9,9 @@ addLayer("^", {
         shown: false,
 
 		points: new Decimal(0),
-        earn: new Decimal(1),
-        clicks: new Decimal(0),
 
         trueclicks: new Decimal(0),
-
-        chargedpoints: new Decimal(0),
-        modbonus: new Decimal(0),
-
-        enabledmods: [],
-        currentmod: [1,2,3],
-
-        highestmod: new Decimal(1),
-
-        earncap: new Decimal(1),
-
-        prestige() {
-            if (player["^"].modbonus.gt(player["^"].highestmod) && player["^"].points.gte(new Decimal(2).pow(1024))) {
-                player["^"].highestmod = player["^"].modbonus
-            }
-            player["^"].upgrades = []
-            player["^"].buyables[11] = new Decimal(0)
-            player["^"].chargedpoints = player["^"].chargedpoints.add(this.prestigeformula())
-            player["^"].points = new Decimal(0)
-            player["^"].clicks = new Decimal(0)
-
-
-        },
-        reset(layer) {
-            player["^"].upgrades = []
-            player["^"].points = new Decimal(0)
-        },
-        prestigeformula() {
-            if (this.modbonus.lt(0)) {
-                return new Decimal(0)
-            }
-            else {
-                if (hasMilestone("^", 2)) {
-                    return player["^"].points.add(1).log("1.8e308").times(player["^"].modbonus.add(1)).times(player["^"].highestmod.add(1))
-                }
-                else {
-                    return player["^"].points.add(1).log("1.8e308").times(player["^"].modbonus.add(1))
-                }
-            }
-        },
-        rollmods() {
-            player["^"].currentmod = []
-            let mod = Object.keys(tmp["^"].mod)
-            let list = []
-
-            mod.forEach((str, ind) => {
-                list.push(str)
-            })
-
-
-            for (let i = 0; i <= 2;) {
-                const rng = Math.floor(Math.random() * list.length)
-                player["^"].currentmod.push(list[rng])
-                list.splice(rng, 1)
-                i++;
-            }
-
-            player["^"].enabledmods = []
-
-        },
-        modenabled(x) {
-            for (i in player["^"].enabledmods) {
-                if (tmp["^"].mod[player["^"].enabledmods[i]].title == x) {
-                    return true
-                }
-            }
-            return false
-        }
     }},
-    update() {
-        if (hasMilestone("^", 3) && player["^"].clicks.gte(1)) {
-            if (!player["^"].points.add(player["^"].earn).gte("1.8e308")) {
-                tmp["^"].clickables[11].onClick()
-            }
-            buyBuyable("^",11)
-        }
-    },
     color: "rgb(131, 0, 231)",
     requires: new Decimal(Infinity), // Can be a function that takes requirement increases into account
     resource: "^", // Name of prestige currency
@@ -102,108 +24,6 @@ addLayer("^", {
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
         return new Decimal(1)
-    },
-    mod() {
-        return {
-            0: {
-                title: "Rooted returns",
-                desc: "^0.5 earn",
-                mod: new Decimal(0.9)
-            },
-            1: {
-                title: "Squared returns",
-                desc: "^2 earn",
-                mod: new Decimal(-0.9)
-            },
-            2: {
-                title: "Slightly broken",
-                desc: "The button has a 50% chance to work each press",
-                mod: new Decimal(0.1),
-            },
-            3: {
-                title: "too broken...",
-                desc: "The button has a 5% chance to work each press. Good luck.",
-                mod: new Decimal(2),
-            },
-            4: {
-                title: "Diminishing returns",
-                desc: "The buyable effect is logarithmic instead of linear, and trust me, it isn't any better.",
-                mod: new Decimal(1.5)
-            },
-            5: {
-                title: "evil upgrade 36",
-                desc: "Every upgrade divides the base by +1 (7 upgrades would divide it by 8, 2 upgrades would divide it by 3, etc...) but adds an extra earn initially",
-                mod: new Decimal(1.75)
-            },
-            6: {
-                title: "free",
-                desc: "Every upgrade doubles the base",
-                mod: new Decimal(-3)
-            },
-        }
-    },
-    earnformula() {
-        let e = new Decimal(1)
-        if (hasUpgrade("^", 36)) {e = e.add(new Decimal(player["^"].upgrades.length).div(1000))}
-        if (hasUpgrade("^", 11)) {e = e.add(0.1)}
-        if (player["^"].modenabled("free")) {e = e.times(new Decimal(2).pow(player["^"].upgrades.length))}
-        if (player["^"].modenabled("evil upgrade 36")) {e = e.div(new Decimal(player["^"].upgrades.length).add(1))}
-        if (player["^"].modenabled("evil upgrade 36")) {e = e.add(1)}
-        if (hasUpgrade("^", 12)) {e = e.pow(1.01)}
-        if (hasUpgrade("^", 13)) {e = e.pow(1.02)}
-        if (hasUpgrade("^", 14)) {e = e.pow(1.5)}
-        if (hasUpgrade("^", 15)) {e = e.pow(1.75)}   
-        if (hasUpgrade("^", 16)) {e = e.pow(2)}    
-        if (hasUpgrade("^", 21)) {e = e.pow(2.25)}   
-        if (hasUpgrade("^", 22)) {e = e.pow(1.5)}   
-        if (hasUpgrade("^", 23)) {e = e.pow(1.25)}  
-        if (hasUpgrade("^", 24)) {e = e.pow(2)}  
-        if (hasUpgrade("^", 25)) {e = e.pow(1.01)}  
-        if (hasUpgrade("^", 26)) {e = e.pow(1.2)} 
-        if (hasUpgrade("^", 31)) {e = e.pow(1.01)} 
-        if (hasUpgrade("^", 32)) {e = e.pow(1.75)} 
-        if (hasUpgrade("^", 33)) {e = e.pow(2)} 
-        e = e.pow(buyableEffect("^", 11))
-        if (hasUpgrade("^", 35)) {e = e.pow(1.33)} 
-        if (hasUpgrade("^", 41)) {e = e.pow(1.11)} 
-        if (hasUpgrade("^", 42)) {e = e.pow(1.22)} 
-        if (hasUpgrade("^", 43)) {e = e.pow(1.33)} 
-        if (hasUpgrade("^", 44)) {e = e.pow(1.44)} 
-        if (hasUpgrade("^", 45)) {e = e.pow(1.55)} 
-        if (hasUpgrade("^", 46)) {e = e.pow(1.66)} 
-        if (hasUpgrade("^", 51)) {e = e.pow(2)} 
-        if (hasUpgrade("^", 52)) {e = e.pow(3)} 
-        if (hasUpgrade("^", 53)) {e = e.pow(5)} 
-        if (hasUpgrade("^", 54)) {e = e.tetrate(new Decimal(1).add("1e-5"))} 
-
-        if (player["^"].modenabled("Rooted returns")) {e = e.pow(0.5)}
-        if (player["^"].modenabled("Squared returns")) {e = e.pow(2)}
-         
-
-
-
-
-
-        if (player["^"].chargedpoints.gt(0)) {e = e.pow(player["^"].chargedpoints.add(1).log(1e3).add(1).tetrate(new Decimal(hasMilestone("^", 6)+0).times(3).max(1)))}
-        if (hasMilestone("^", 1)) {e = e.times(10)}
-        if (hasMilestone("^", 4) && player["^"].modbonus.sign == 1) {e = e.pow(player["^"].modbonus.add(1))}
-
-
-
-
-
-
-
-
-
-
-        if (hasMilestone("^", 5)) {
-            if (e.gte("1.8e308")) {
-                e = new Decimal("1.8e308").times(e.div(e.pow(0.5)))
-            }
-        }
-        player["^"].earn = e
-        return e
     },
     doReset(reset) {
         if (layers[reset].row <= this.row) return 
@@ -219,217 +39,19 @@ addLayer("^", {
         }
         return player[this.layer].shown
     },
-    brokeninf() {
-        if (!hasMilestone("^", 5)) {
-            if (player["^"].points.gte("1.8e308")) {
-                player["^"].points = new Decimal("1.8e308")
-            }
-            if (player["^"].earn.gte("1.8e308")) {
-                player["^"].earn = new Decimal("1.8e308")
-            }
-        }
-        else {
-
-        }
-
-    },
-    getmodbonus() {
-        player["^"].modbonus = new Decimal(0)
-        for (i in player["^"].enabledmods) {
-            player["^"].modbonus = player["^"].modbonus.add(tmp["^"].mod[player["^"].enabledmods[i]].mod)
-        }
-    },
-    infoboxes: {
-        minigame: {
-            title: "Minigame",
-            body: "Is the game getting too boring now, Do you like really big number growth? Well try this minigame layer!",
-        },
-    },
     clickables: {
         11: {
-            title: "Click me!",
-            canClick() {return player["^"].points.lt("1.8e308") || hasMilestone("^", 1)},
-            onClick() {
-                let rng = 1
-                if (player["^"].modenabled("Slightly broken")) rng = rng * 2
-                if (player["^"].modenabled("too broken...")) rng = rng * 20
-                let x = Math.floor(Math.random() * rng)
-                if (x == 0) {
-                    if (player["^"].points.add(player["^"].earn).gt("1.8e308") && !hasMilestone("^", 5)) {
-                        addPoints("^", new Decimal("1.8e308").sub(player["^"].points))
-                    }
-                    else {
-                        addPoints("^", player["^"].earn)
-                    }
-                    player["^"].clicks = player["^"].clicks.add(1)
-                    player["^"].trueclicks = player["^"].trueclicks.add(1)
-                }
-            },
-            display() {
-                return "<br><h2>+"+format(player["^"].earn)+" ^"
-            },
-            unlocked() {
-                return true
-            }
-            
-        },
-        12: {
-            title: "Prestige",
+            title: "Mine",
             canClick() {return true},
             onClick() {
-                player["^"].prestige()
-            },
-            display() {
-                return "<br><h2>+"+format(player["^"].prestigeformula())+" ^"
-            },
-            unlocked() {
-                return true
-            } 
-        },
-        21: {
-            title() {
-                return tmp["^"].mod[player["^"].currentmod[0]].title
-            },
-            canClick() {return player["^"].clicks.lte(0)},
-            onClick() {
-                if (player["^"].enabledmods.includes(player["^"].currentmod[0])) {
-                    player["^"].enabledmods.splice(player["^"].enabledmods.indexOf(player["^"].currentmod[0]), 1)
-                }
-                else {
-                    player["^"].enabledmods.push(player["^"].currentmod[0])
-                }
                 
             },
             display() {
-                return "<h4><b>"+tmp["^"].mod[player["^"].currentmod[0]].desc+"</b><br><br>Gives "+tmp["^"].mod[player["^"].currentmod[0]].mod.times(100)+"% more Charged ^"
+                return ""
             },
             unlocked() {
                 return true
-            },
-            style() {
-                if (!this.canClick()) {
-                    if (player["^"].enabledmods.includes(player["^"].currentmod[0])) {
-                        return {
-                            "border-color": "white",
-                            "border-width": "2px"
-                        }
-                    }
-                    else {
-                        return
-                    }
-                }
-                if (player["^"].enabledmods.includes(player["^"].currentmod[0])) {
-                    return {
-                        "background-color": "lime"
-                    }
-                }
-                else {
-                    return {
-                        "background-color": "red"
-                    }
-                }
             }
-        },
-        22: {
-            title() {
-                return tmp["^"].mod[player["^"].currentmod[1]].title
-            },
-            canClick() {return player["^"].clicks.lte(0)},
-            onClick() {
-                if (player["^"].enabledmods.includes(player["^"].currentmod[1])) {
-                    player["^"].enabledmods.splice(player["^"].enabledmods.indexOf(player["^"].currentmod[1]), 1)
-                }
-                else {
-                    player["^"].enabledmods.push(player["^"].currentmod[1])
-                }
-                
-            },
-            display() {
-                return "<h4><b>"+tmp["^"].mod[player["^"].currentmod[1]].desc+"</b><br><br>Gives "+tmp["^"].mod[player["^"].currentmod[1]].mod.times(100)+"% more Charged ^"
-            },
-            unlocked() {
-                return true
-            },
-            style() {
-                if (!this.canClick()) {
-                    if (player["^"].enabledmods.includes(player["^"].currentmod[1])) {
-                        return {
-                            "border-color": "white",
-                            "border-width": "2px"
-                        }
-                    }
-                    else {
-                        return
-                    }
-                }
-                if (player["^"].enabledmods.includes(player["^"].currentmod[1])) {
-                    return {
-                        "background-color": "lime"
-                    }
-                }
-                else {
-                    return {
-                        "background-color": "red"
-                    }
-                }
-            }
-        },
-        23: {
-            title() {
-                return tmp["^"].mod[player["^"].currentmod[2]].title
-            },
-            canClick() {return player["^"].clicks.lte(0)},
-            onClick() {
-                if (player["^"].enabledmods.includes(player["^"].currentmod[2])) {
-                    player["^"].enabledmods.splice(player["^"].enabledmods.indexOf(player["^"].currentmod[2]), 1)
-                }
-                else {
-                    player["^"].enabledmods.push(player["^"].currentmod[2])
-                }
-                
-            },
-            display() {
-                return "<h4><b>"+tmp["^"].mod[player["^"].currentmod[2]].desc+"</b><br><br>Gives "+tmp["^"].mod[player["^"].currentmod[2]].mod.times(100)+"% more Charged ^"
-            },
-            unlocked() {
-                return true
-            },
-            style() {
-                if (!this.canClick()) {
-                    if (player["^"].enabledmods.includes(player["^"].currentmod[2])) {
-                        return {
-                            "border-color": "white",
-                            "border-width": "2px"
-                        }
-                    }
-                    else {
-                        return
-                    }
-                }
-                if (player["^"].enabledmods.includes(player["^"].currentmod[2])) {
-                    return {
-                        "background-color": "lime"
-                    }
-                }
-                else {
-                    return {
-                        "background-color": "red"
-                    }
-                }
-            }
-        },
-        31: {
-            title: "Reroll",
-            canClick() {return player["^"].clicks.lte(0)},
-            onClick() {
-                player["^"].rollmods()
-            },
-            display() {
-                return "Reroll Current modifiers"
-            },
-            unlocked() {
-                return true
-            } 
         },
     },
 
@@ -440,208 +62,10 @@ addLayer("^", {
             cost: new Decimal(15),
             unlocked() {return true},
         },
-        12: {
-            title: "Exponential Beginning",
-            description: "If you thought that previous upgrade was useless then you woud be wrong. ^1.01 Earn",
-            cost: new Decimal(150),
-            unlocked() {return hasUpgrade("^", 11)},
-        },
-        13: {
-            title: "That was still useless",
-            description: "^1.02 Earn",
-            cost: new Decimal(200),
-            unlocked() {return hasUpgrade("^", 12)},
-        },
-        14: {
-            title: "Lets speed things up a bit",
-            description: "^1.5 earn",
-            cost: new Decimal(300),
-            unlocked() {return hasUpgrade("^", 13)},
-        },
-        15: {
-            title: "Just a bit more...",
-            description: "^1.75 earn",
-            cost: new Decimal(500),
-            unlocked() {return hasUpgrade("^", 14)},
-        },
-        16: {
-            title: "There we go",
-            description: "^2 earn",
-            cost: new Decimal(750),
-            unlocked() {return hasUpgrade("^", 15)},
-        },
-        21: {
-            title: "This is a very informal layer",
-            description: "^2.25 earn",
-            cost: new Decimal(1000),
-            unlocked() {return hasUpgrade("^", 16)},
-        },
-        22: {
-            title: "Down we go",
-            description: "^1.5 earn",
-            cost: new Decimal(1250),
-            unlocked() {return hasUpgrade("^", 21)},
-        },
-        23: {
-            title: "weeeeeee",
-            description: "^1.25 earn",
-            cost: new Decimal(1500),
-            unlocked() {return hasUpgrade("^", 22)},
-        },
-        24: {
-            title: "Small earn",
-            description: "^2 earn",
-            cost: new Decimal(2000),
-            unlocked() {return hasUpgrade("^", 23)},
-        },
-        25: {
-            title: "Big earn",
-            description: "^1.01 earn",
-            cost: new Decimal(10000),
-            unlocked() {return hasUpgrade("^", 24)},
-        },
-        26: {
-            title: "Medium earn",
-            description: "^1.2 earn ",
-            cost: new Decimal(25000),
-            unlocked() {return hasUpgrade("^", 25)},
-        },
-        31: {
-            title: "Mean earn",
-            description: "^1.01 earn ",
-            cost: new Decimal(50000),
-            unlocked() {return hasUpgrade("^", 26)},
-        },
-        32: {
-            title: "Nice earn",
-            description: "^1.75 earn ",
-            cost: new Decimal(55000),
-            unlocked() {return hasUpgrade("^", 31)},
-        },
-        33: {
-            title: "That escalated QUICK",
-            description: "^2 earn ",
-            cost: new Decimal(2.5e6),
-            unlocked() {return hasUpgrade("^", 32)},
-        },
-        34: {
-            title: "This exists here?",
-            description: "Unlock a buyable",
-            cost: new Decimal(1.5e10),
-            unlocked() {return hasUpgrade("^", 33)},
-        },
-        35: {
-            title: "yes it does",
-            description: "^1.33 earn",
-            cost: new Decimal(2e12),
-            unlocked() {return hasUpgrade("^", 34)},
-        },
-        36: {
-            title: "NOT AN EXPONENT!!!1!!11!!!!! SO EVIL!!!!!!!!!11!!1!!!!",
-            description: "Every upgrade increases the base by +0.001",
-            cost: new Decimal(3e16),
-            unlocked() {return hasUpgrade("^", 35)},
-        },
-        41: {
-            title: "Many earn",
-            description: "^1.11 earn",
-            cost: new Decimal(1e21),
-            unlocked() {return hasUpgrade("^", 36)},
-        },
-        42: {
-            title: "Many earn",
-            description: "^1.22 earn",
-            cost: new Decimal(3e25),
-            unlocked() {return hasUpgrade("^", 41)},
-        },
-        43: {
-            title: "Lazy game development",
-            description: "^1.33 earn",
-            cost: new Decimal(1e40),
-            unlocked() {return hasUpgrade("^", 42)},
-        },
-        44: {
-            title: "Lazy game development",
-            description: "^1.44 earn",
-            cost: new Decimal(1e107),
-            unlocked() {return hasUpgrade("^", 43)},
-        },
-        45: {
-            title: "Lazy game development",
-            description: "^1.55 earn",
-            cost: new Decimal(1e250),
-            unlocked() {return hasUpgrade("^", 44)},
-        },
-        46: {
-            title: "Lazier game development",
-            description: "^1.66 earn",
-            cost: new Decimal("4e731"),
-            unlocked() {return hasUpgrade("^", 45) && hasMilestone("^", 5)},
-        },
-        51: {
-            title: "Broken Infinity",
-            description: "^2 earn",
-            cost: new Decimal("1e983"),
-            unlocked() {return hasUpgrade("^", 46)},
-        },
-        52: {
-            title: "Thats alot of ^",
-            description: "^3 earn",
-            cost: new Decimal("3e3032"),
-            unlocked() {return hasUpgrade("^", 51)},
-        },
-        53: {
-            title: "Will you get to infinity?",
-            description: "^5 earn",
-            cost: new Decimal("5e10305"),
-            unlocked() {return hasUpgrade("^", 52)},
-        },
-        54: {
-            title: "Yes you will",
-            description: "^^1.00001 earn",
-            cost: new Decimal("1e75780"),
-            unlocked() {return hasUpgrade("^", 53)},
-        },
         
         
     },
     milestones: {
-        1: {
-            requirementDescription: "25 C^",
-            effectDescription: "10x ^",
-            unlocked() {return true},
-            done() {return player["^"].chargedpoints.gte(25)},
-        },
-        2: {
-            requirementDescription: "50 C^",
-            effectDescription() {return "Your highest modifer multiplier on prestige is permanent<br> Currently: "+player["^"].highestmod.add(1)+"x"},
-            unlocked() {return true},
-            done() {return player["^"].chargedpoints.gte(50)},
-        },
-        3: {
-            requirementDescription: "75 C^",
-            effectDescription: "Does a click every tick (activated when first clicked) and autobuy ^ Exponential Increase<br>Autoclick only works until the next click is greater than or equal to 1.8e308",
-            unlocked() {return true},
-            done() {return player["^"].chargedpoints.gte(75)},
-        },
-        4: {
-            requirementDescription: "100 C^",
-            effectDescription() {return "Your modifier percent boosts ^<br> Currently: ^"+player["^"].modbonus.add(1)},
-            unlocked() {return true},
-            done() {return player["^"].chargedpoints.gte(100)},
-        },
-        5: {
-            requirementDescription: "250 C^",
-            effectDescription() {return "Break Infinity<br>^ gain is nerfed depending on ^ gain past 1.8e308"},
-            unlocked() {return hasMilestone("^", 1) && hasMilestone("^", 2) && hasMilestone("^", 3) && hasMilestone("^", 4)},
-            done() {return player["^"].chargedpoints.gte(250)},
-        },
-        6: {
-            requirementDescription: "10000 C^",
-            effectDescription() {return "Tetrate the C^ effect by 5"},
-            unlocked() {return hasMilestone("^", 5)},
-            done() {return player["^"].chargedpoints.gte(10000)},
-        },
 
     },
     buyables: {
@@ -651,40 +75,14 @@ addLayer("^", {
             purchaseLimit() {
                 return new Decimal(Infinity)
             },
-            unlocked() {return hasUpgrade("^", 34)},
+            unlocked() {return false},
             cost(x) {
-                let p = new Decimal(7)
-                if (x.gte(15)) {
-                    p = new Decimal(8.5)
-                }
-                if (x.gte(350)) {
-                    p = new Decimal(11)
-                }
-                if (x.gte(700)) {
-                    p = new Decimal(43.15)
-                }
-                if (x.gte(1500)) {
-                    p = new Decimal(150)
-                }
-                if (x.gte(2000)) {
-                    p = new Decimal(500)
-                }
-                if (x.gte(2000)) {
-                    p = new Decimal(500)
-                }
-                if (x.gte(2500)) {
-                    p = new Decimal(1e3)
-                }
-                if (x.gte(3000)) {
-                    return new Decimal(3000).pow(this.effect(new Decimal(3000))).pow(p).pow(x.sub(3000).add(1).pow(1.01).add(1))
-                }
-                return x.pow(this.effect(x)).pow(p)
             },
             display() {
                 return ""+this.description+"<br>Cost: " + format(this.cost()) + " ^" + "<br>Bought: " + getBuyableAmount(this.layer, this.id)+"<br>Effect: ^"+format(buyableEffect(this.layer, this.id))
             },
             canAfford() {
-                return player[this.layer].points.gte(this.cost()) && ((player["^"].points.lt("1.8e308") && player["^"].earn.lt("1.8e308")) || hasMilestone("^", 1))
+                return true
             },
             buy() {
                 if (player[this.layer].points.sign == -1) return
@@ -692,13 +90,7 @@ addLayer("^", {
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             effect(x) {
-                let d = new Decimal(100)
-
-                let eff = new Decimal(1).add(x.div(d))
-
-                if (player["^"].modenabled("Diminishing returns")) {
-                    eff = new Decimal(1).add(x.add(1).log(1e10))
-                }
+                eff = x
 
                
 
@@ -719,43 +111,6 @@ addLayer("^", {
     
             unlocked() {return true}
         },
-        "Buyables": {
-            content: [
-                "main-display",
-                ["buyable", [69]],
-                "blank",
-                ["infobox", "uh oh"],
-            ],
-    
-            unlocked() {return hasUpgrade("^", 34)}
-        },
-        "+^": {
-            content: [
-                ["display-text", function() { 
-                    return 'You have <h2 style="color: ' + tmp[this.layer].color + +'; text-shadow: 0px 0px 10px ' + tmp[this.layer].color + '; display: inline;">' + format(player[this.layer].chargedpoints, 2) + '</h2><span> Charged ^</span>';
-                }],
-                ["display-text", function() { 
-                    return 'You get a bonus <h2 style="color: ' + tmp[this.layer].color + +'; text-shadow: 0px 0px 10px ' + tmp[this.layer].color + '; display: inline;">' + formatWhole(player[this.layer].modbonus.times(100)) +'%</h2><span> Charged ^</span>';
-                }],
-                ["display-text", function() { 
-                    return 'Your charged ^ boosts ^ by <h2 style="color: ' + tmp[this.layer].color + +'; text-shadow: 0px 0px 10px ' + tmp[this.layer].color + '; display: inline;"> ^' + format(player["^"].chargedpoints.add(1).log(1e3).add(1).tetrate(new Decimal(hasMilestone("^", 6)+0).times(3).max(1)), 3) +'</h2>';
-                }],
-                "blank",
-                ["clickable",[12]],
-                "blank",
-                ["display-text", "<h1>Modifiers</h1><br><br><p>(modifiers are disabled when you click for the first time in the current prestige)</p>"],
-                "blank",
-                ["clickables", [2]],
-                ["clickable", [31]],
-                "blank",
-                "milestones",
-                
-            ],
-    
-            unlocked() {
-                return hasUpgrade("^", 999999) || hasAchievement("^", 14)
-            }
-        },
         "Achievements": {
             content: [
                 "main-display",
@@ -769,39 +124,13 @@ addLayer("^", {
     },
     achievements: {
         11: {
-            name: "This is just a mini tree isnt it?",
+            name: "Legacy",
             done() {
-                return player["^"].points.gte(1)
+                return player.D.points.gte(1)
             },
-            tooltip: "Start the ^ layer"
-        },
-        12: {
-            name: "Here's the progress!",
-            done() {
-                return player["^"].earn.gte(2)
-            },
-            tooltip: "Make more than 2^ every click"
-        },
-        13: {
-            name: "woah",
-            done() {
-                return player["^"].earn.gte(80)
-            },
-            tooltip: "Make more than 80^ every click"
-        },
-        14: {
-            name: "What the hell",
-            done() {
-                return hasUpgrade("^", 34) && player.tab == "^" && player.subtabs["^"].mainTabs == "Buyables"
-            },
-            tooltip: "what"
-        },
-        15: {
-            name: "funny",
-            done() {
-                return player['^'].points.gte("1e69420")
-            },
-            tooltip: "get 1e69420 ^"
+            tooltip() {
+                return "You had "+player["^"].trueclicks+" clicks in the legacy minigame!"
+            }
         },
     }
 })

@@ -15,6 +15,7 @@ addLayer("E", {
             d: new Decimal(0),
         },
         autoenwhenperp: false,
+        autoenwhenreset: false,
     }},
     autoUpgrade() {
         return hasUpgrade("&", 15) && !inChallenge("G", 21)
@@ -195,6 +196,15 @@ addLayer("E", {
         if (hasUpgrade("E", 32)) obj.c = obj.c.add(upgradeEffect("A", 32))
         if (hasUpgrade("E", 32)) obj.d= obj.d.add(upgradeEffect("A", 32))
 
+
+        obj.lp = obj.lp.times(new Decimal(player["%"] ? new Decimal(player["%"].effect.e).add(1) : 1))
+        obj.a = obj.a.times(new Decimal(player["%"] ? new Decimal(player["%"].effect.e).add(1) : 1))
+        obj.b = obj.b.times(new Decimal(player["%"] ? new Decimal(player["%"].effect.e).add(1) : 1))
+        obj.c = obj.c.times(new Decimal(player["%"] ? new Decimal(player["%"].effect.e).add(1) : 1))
+        obj.d = obj.d.times(new Decimal(player["%"] ? new Decimal(player["%"].effect.e).add(1) : 1))
+            
+            
+
         if (layerF.isTrading("BarginTeam")) obj.b = obj.b.times(1.2)
 
 
@@ -227,6 +237,9 @@ addLayer("E", {
 
         let keep = ["input", "energizer", "autoenwhenperp"]
 
+        if (player.E.autoenwhenreset) {
+            player.E.input = "auto"
+        }
 
         layerDataReset(this.layer, keep)
     },
@@ -705,6 +718,17 @@ addLayer("E", {
                 return player.E.autoenwhenperp ? "Enabled" : "Disabled"
             },
         },
+        9992: {
+            title: "Auto Energizer every reset?",
+            canClick() {return true},
+            unlocked() {return hasUpgrade("$", 21)},
+            onClick() {
+                player.E.autoenwhenreset = !player.E.autoenwhenreset
+            },
+            display() {
+                return player.E.autoenwhenreset ? "Enabled" : "Disabled"
+            },
+        },
     },
     bars: {
         lp: {
@@ -816,7 +840,7 @@ addLayer("E", {
                 "main-display",
                 "prestige-button",
                 "blank",
-                ["clickable", [9991]],
+                ["clickables", [999]],
                 ["clickable", [10003]],
                 ["clickable", [10001]],
                 "blank",

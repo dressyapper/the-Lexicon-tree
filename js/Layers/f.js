@@ -244,6 +244,15 @@ addLayer("F", {
 
         let keep = ["productname"]
         let upg = player.F.upgrades
+        let factories = player.F.points
+        if (!hasUpgrade("&", 91)) {
+            let upgs = []
+
+            if (hasUpgrade("F", 51) && layers[reset].row != this.row) {upgs.push(51)}
+            if (hasUpgrade("F", 52) && layers[reset].row != this.row) {upgs.push(52)}
+            if (hasUpgrade("F", 53) && layers[reset].row != this.row) {upgs.push(53)}
+            if (hasUpgrade("F", 54) && layers[reset].row != this.row) {upgs.push(54)}
+        }
         let upgs = []
 
         if (hasUpgrade("F", 51) && layers[reset].row != this.row) {upgs.push(51)}
@@ -252,10 +261,18 @@ addLayer("F", {
         if (hasUpgrade("F", 54) && layers[reset].row != this.row) {upgs.push(54)}
 
         if (layers[reset].row != this.row) {upgs = []}
+        if (layers[reset].row == this.row) {
+            if (!hasUpgrade("&", 91)) {
+                layerDataReset(this.layer, keep)
+            }
+        }
+        else {
+            layerDataReset(this.layer, keep)
+        }
 
-        layerDataReset(this.layer, keep)
-
-        player.F.upgrades = upgs
+        if (!hasUpgrade("&", 91)) {
+            player.F.upgrades = upgs
+        }
 
 
         
@@ -854,6 +871,7 @@ addLayer("F", {
                 let limit = new Decimal(30)
 
                 if (hasUpgrade("F",66)) {limit = limit.add(5)}
+                limit = limit.times(new Decimal(player["%"] ? new Decimal(player["%"].effect.f).add(1) : 1))
 
                 return limit.floor()
             },

@@ -222,6 +222,14 @@ addLayer("G", {
             "&": new Decimal(0),
         }
     }},
+    gpsboostexp() {
+        let x = new Decimal(1.1)
+
+        x = x.times(new Decimal(player["%"] ? new Decimal(player["%"].effect.g).add(1) : 1))
+
+
+        player.G.expgps = x
+    },
     color: "rgb(127, 0, 255)",
     milestonePopups: true,
     autoUpgrade() {

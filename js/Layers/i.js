@@ -36,6 +36,7 @@ addLayer("I", {
 
         i = i.times(buyableEffect("I", 11))
         if (hasUpgrade("I", 25)) i = i.times(3)
+        i = i.times(new Decimal(player["%"] ? new Decimal(player["%"].effect.i).add(1) : 1))
 
 
 
@@ -266,7 +267,7 @@ addLayer("I", {
             done() {return player.I.infinities.gte(100)},
         },
         2: {
-            requirementDescription: "NO Infinities",
+            requirementDescription: "25000? Infinities",
             effectDescription: "Unlock the Infinity tree",
             unlocked() {return true},
             done() {return false},

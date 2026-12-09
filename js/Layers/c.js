@@ -259,6 +259,7 @@ addLayer("C", {
                 let cap = new Decimal(250)
 
                 if (hasUpgrade("D", 32)) cap = cap.times(10)
+                cap = cap.times((new Decimal(player["%"] ? new Decimal(player["%"].effect.c).add(1) : 1)))
 
 
                 return cap

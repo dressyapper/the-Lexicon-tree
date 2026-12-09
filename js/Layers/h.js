@@ -24,11 +24,16 @@ addLayer("H", {
         let x = new Decimal(player.G.gps).div(1e55).pow(1.5)
 
         if (x.gte(10000)) {
-        
             x = new Decimal(10000).add((player.G.gps).div(1e55).pow(new Decimal(1)))
         }
 
-        return x.floor()
+        return x.floor().min(this.cap())
+    },
+    cap() {
+        let c = new Decimal(100000)
+
+        c = c.times(new Decimal(player["%"] ? new Decimal(player["%"].effect.h).add(1) : 1))
+        return c
     },
     getNextAt() {
         let x = new Decimal(1e55)
@@ -71,7 +76,7 @@ addLayer("H", {
     },
     prestigeButtonText() {
         try {
-            return `${player[this.layer].points.lt(1e3) ? (tmp[this.layer].resetDescription !== undefined ? tmp[this.layer].resetDescription : "Reset for ") : ""}+<b>${formatWhole(tmp[this.layer].resetGain)}</b> ${tmp[this.layer].resource} ${tmp[this.layer].resetGain.lt(100) && player[this.layer].points.lt(1e3) ? `<br><br>Next at ${(tmp[this.layer].roundUpCost ? formatWhole(tmp[this.layer].nextAt) : format(tmp[this.layer].nextAt))} ${tmp[this.layer].baseResource}` : ""}`
+            return `${player[this.layer].points.lt(1e3) ? (tmp[this.layer].resetDescription !== undefined ? tmp[this.layer].resetDescription : "Reset for ") : ""}+<b>${formatWhole(tmp[this.layer].resetGain)}</b> ${tmp[this.layer].resource} ${tmp[this.layer].resetGain.lt(100) && player[this.layer].points.lt(1e3) ? `<br><br>Next at ${(tmp[this.layer].roundUpCost ? formatWhole(tmp[this.layer].nextAt) : format(tmp[this.layer].nextAt))} ${tmp[this.layer].baseResource}` : ""} ${this.getResetGain().gte(this.cap()) ? "(CAPPED)" : ""}`
         }
         catch {
             return "Please wait..."
