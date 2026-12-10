@@ -29,6 +29,7 @@ addLayer("I", {
     }, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
+        mult = mult.times(buyableEffect("I", 11))
         return mult
     },
     infinitygain() {
