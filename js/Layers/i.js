@@ -786,7 +786,7 @@ addLayer("I", {
                 return c
             },
     
-            unlocked() {return hasUpgrade("I", 21)}
+            unlocked() {return hasMilestone("I", 2)}
         }
     },
 })
