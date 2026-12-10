@@ -262,13 +262,13 @@ addLayer("%", {
             title: "% Multi booster",
             description() {return "% formula goes from log10(x+1)/"+format(player["%"].formulaexp.div(this.effect(new Decimal(getBuyableAmount("%",11)))))+" to log10(x+1)/"+format(player["%"].formulaexp.div(this.effect(new Decimal(getBuyableAmount("%",11)).add(1))))},
             purchaseLimit() {
-                let limit = new Decimal(Infinity)
+                let limit = new Decimal(40)
 
                 return limit.floor()
             },
             unlocked() {return player["%"].totalpercension.gte(1)},
             cost(x) {
-                return x.add(1).pow(1.2).div(2).floor().max(1)
+                return new Decimal(1).add(x.div(10).floor())
             },
             display() {
                 if (this.purchaseLimit() || !this.purchaseLimit() == Infinity) {
