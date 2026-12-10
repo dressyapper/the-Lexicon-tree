@@ -270,7 +270,7 @@ addLayer("I", {
             description() {return "Begin"},
             cost: new Decimal(0),
             branches: ["41","42","43","44","45"],
-            unlocked() {return hasUpgrade("I", 25)},
+            unlocked() {return hasMilestone("I",2)},
         },
         41: {
             title: "Point Boost I",
