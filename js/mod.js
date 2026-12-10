@@ -159,6 +159,12 @@ function getPointGen() {
 	if (hasUpgrade("I", 16)) gain = gain.times(upgradeEffect("I", 16))
 	if (hasUpgrade("I", 23)) gain = gain.times(1e15)
 	if (hasUpgrade("I", 26)) gain = gain.times(1e30)
+
+	if (hasUpgrade("I", 41)) gain = gain.times(1e5)
+	if (hasUpgrade("I", 51)) gain = gain.times(1e10)
+	if (hasUpgrade("I", 61)) gain = gain.times(1e15)
+	if (hasUpgrade("I", 71)) gain = gain.times(1e20)
+	if (hasUpgrade("I", 81)) gain = gain.times(1e25)
 	
 
 
@@ -254,7 +260,8 @@ function addedPlayerData() { return {
 	},
 	auto: {
 		bbuyables: false,
-	}
+	},
+	switchedtominergame: false,
 }}
 
 // Display extra things at the top of the page

@@ -258,6 +258,374 @@ addLayer("I", {
             cost: new Decimal(10),
             unlocked() {return hasUpgrade("I", 25)},
         },
+
+
+
+
+
+
+        31: {
+            title: "The Tree",
+            description() {return "Begin"},
+            cost: new Decimal(0),
+            branches: ["41","42","43","44","45"],
+            unlocked() {return hasUpgrade("I", 25)},
+        },
+        41: {
+            title: "Point Boost I",
+            required() {
+                return hasUpgrade(this.layer, 31)
+            },
+            description() {
+                let desc = "1e5x LP"
+
+                return desc
+            },
+            cost: new Decimal(1),
+            branches: ["51"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        51: {
+            title: "Point Boost II",
+            required() {
+                return hasUpgrade(this.layer, 41)
+            },
+            description() {
+                let desc = "1e10x LP"
+
+                return desc
+            },
+            cost: new Decimal(3),
+            branches: ["61"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        61: {
+            title: "Point Boost III",
+            required() {
+                return hasUpgrade(this.layer, 51)
+            },
+            description() {
+                let desc = "1e15x LP"
+
+                return desc
+            },
+            cost: new Decimal(10),
+            branches: ["71"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        71: {
+            title: "Point Boost IV",
+            required() {
+                return hasUpgrade(this.layer, 61)
+            },
+            description() {
+                let desc = "1e20x LP"
+
+                return desc
+            },
+            cost: new Decimal(25),
+            branches: ["81"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        81: {
+            title: "Point Boost V",
+            required() {
+                return hasUpgrade(this.layer, 71)
+            },
+            description() {
+                let desc = "1e25x LP"
+
+                return desc
+            },
+            cost: new Decimal(100),
+            branches: [],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+
+
+        42: {
+            title: "A Boost I",
+            required() {
+                return hasUpgrade(this.layer, 31)
+            },
+            description() {
+                let desc = "1e3x A"
+
+                return desc
+            },
+            cost: new Decimal(2),
+            branches: ["52"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        52: {
+            title: "A Boost II",
+            required() {
+                return hasUpgrade(this.layer, 42)
+            },
+            description() {
+                let desc = "1e6x A"
+
+                return desc
+            },
+            cost: new Decimal(6),
+            branches: ["62"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        62: {
+            title: "A Boost III",
+            required() {
+                return hasUpgrade(this.layer, 52)
+            },
+            description() {
+                let desc = "1e10x A"
+
+                return desc
+            },
+            cost: new Decimal(20),
+            branches: ["72"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        72: {
+            title: "A Boost IV",
+            required() {
+                return hasUpgrade(this.layer, 62)
+            },
+            description() {
+                let desc = "1e15x A"
+
+                return desc
+            },
+            cost: new Decimal(50),
+            branches: ["82"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        82: {
+            title: "A Boost V",
+            required() {
+                return hasUpgrade(this.layer, 72)
+            },
+            description() {
+                let desc = "1e20x A"
+
+                return desc
+            },
+            cost: new Decimal(200),
+            branches: [],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+
+
+        43: {
+            title: "B Boost I",
+            required() {
+                return hasUpgrade(this.layer, 31)
+            },
+            description() {
+                let desc = "100x B"
+
+                return desc
+            },
+            cost: new Decimal(3),
+            branches: ["53"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        53: {
+            title: "B Boost II",
+            required() {
+                return hasUpgrade(this.layer, 43)
+            },
+            description() {
+                let desc = "1e3x B"
+
+                return desc
+            },
+            cost: new Decimal(8),
+            branches: ["63"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        63: {
+            title: "B Boost III",
+            required() {
+                return hasUpgrade(this.layer, 53)
+            },
+            description() {
+                let desc = "1e5x B"
+
+                return desc
+            },
+            cost: new Decimal(30),
+            branches: ["73"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        73: {
+            title: "B Boost IV",
+            required() {
+                return hasUpgrade(this.layer, 63)
+            },
+            description() {
+                let desc = "1e10x B"
+
+                return desc
+            },
+            cost: new Decimal(80),
+            branches: ["83"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        83: {
+            title: "B Boost V",
+            required() {
+                return hasUpgrade(this.layer, 73)
+            },
+            description() {
+                let desc = "1e15x B"
+
+                return desc
+            },
+            cost: new Decimal(300),
+            branches: [],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        44: {
+            title: "C Boost I",
+            required() {
+                return hasUpgrade(this.layer, 31)
+            },
+            description() {
+                let desc = "1e6x C"
+
+                return desc
+            },
+            cost: new Decimal(25),
+            branches: ["54"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        54: {
+            title: "C Boost II",
+            required() {
+                return hasUpgrade(this.layer, 44)
+            },
+            description() {
+                let desc = "1e9x C"
+
+                return desc
+            },
+            cost: new Decimal(100),
+            branches: ["64"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        64: {
+            title: "C Boost III",
+            required() {
+                return hasUpgrade(this.layer, 54)
+            },
+            description() {
+                let desc = "1e12x C"
+
+                return desc
+            },
+            cost: new Decimal(400),
+            branches: ["74"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        74: {
+            title: "D Boost I",
+            required() {
+                return hasUpgrade(this.layer, 64)
+            },
+            description() {
+                let desc = "1e5x D"
+
+                return desc
+            },
+            cost: new Decimal(900),
+            branches: ["84"],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
+        84: {
+            title: "D Boost II",
+            required() {
+                return hasUpgrade(this.layer, 74)
+            },
+            description() {
+                let desc = "1e10x D"
+
+                return desc
+            },
+            cost: new Decimal(1600),
+            branches: [],
+            canAfford() {
+                return this.required() && player.C.points.gte(this.cost)
+            }
+        },
     },
     milestones: {
         1: {
@@ -267,7 +635,7 @@ addLayer("I", {
             done() {return player.I.infinities.gte(100)},
         },
         2: {
-            requirementDescription: "25000? Infinities",
+            requirementDescription: "25000 Infinities",
             effectDescription: "Unlock the Infinity tree",
             unlocked() {return true},
             done() {return false},
@@ -299,6 +667,35 @@ addLayer("I", {
             },
             effect(x) {
                 let eff = new Decimal(2).pow(x)
+
+                return eff
+            },
+        },
+        12: {
+            title: "Infinity Infinity Points",
+            description: "3x Infinity Points",
+            unlocked() {return hasUpgrade("I", 21) && hasAchievement("Ach", 86)},
+            cost(x) {
+                if (x.eq(0)) {
+                    return new Decimal(0)
+                }
+                else {
+                    return new Decimal(4).pow(x.add(x.sub(7).max(0))).add(1)
+                }
+            },
+            display() {
+                return ""+this.description+"<br>Cost: " + format(this.cost()) + " Infinity Points " + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+            },
+            canAfford() {
+                return player[this.layer].points.gte(this.cost())
+            },
+            buy() {
+                if (player[this.layer].points.sign == -1) return
+                player[this.layer].points = player[this.layer].points.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+            },
+            effect(x) {
+                let eff = new Decimal(3).pow(x)
 
                 return eff
             },
@@ -341,7 +738,7 @@ addLayer("I", {
                     
                 }],
                 "blank",
-                ["upgrades",[1,2,3,4,5]],
+                ["upgrades",[1,2]],
                 "blank",
             ],
     
@@ -371,5 +768,24 @@ addLayer("I", {
     
             unlocked() {return hasUpgrade("I", 21)}
         },
+        "Infinity Tree": {
+            content() {
+                let c = []
+                c.push("main-display")
+                c.push("prestige-button")
+                c.push("blank")
+                c.push("blank")
+                for (let i = 3; i <= tmp.I.upgrades.rows; i++) {
+                    c.push(["upgrades", [i]])
+                    c.push("blank")
+                }
+                c.push("blank")
+
+
+                return c
+            },
+    
+            unlocked() {return hasUpgrade("I", 21)}
+        }
     },
 })

@@ -54,6 +54,8 @@ addLayer("D", {
 
         if (hasUpgrade("D", 15) && player.D.mode == "Dusk" && !player.offTime) mult = mult.pow(0.5)
         if (inChallenge("G", 21)) mult = new Decimal(1)
+        if (hasUpgrade("I", 74)) mult = mult.times(1e5)
+        if (hasUpgrade("I", 84)) mult = mult.times(1e10)
         //mult = mult.times(layerEffect("E"))
         return mult
     },

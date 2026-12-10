@@ -115,8 +115,15 @@ addLayer("A", {
         if (hasUpgrade("I", 23)) mult = mult.times(1e15)
 
 
+        if (hasUpgrade("I", 42)) mult = mult.times(1e3)
+	    if (hasUpgrade("I", 52)) mult = mult.times(1e6)
+	    if (hasUpgrade("I", 62)) mult = mult.times(1e10)
+	    if (hasUpgrade("I", 72)) mult = mult.times(1e15)
+	    if (hasUpgrade("I", 82)) mult = mult.times(1e20)
 
-        if (player[this.layer].reachInf) {
+
+
+        if (player[this.layer].reachInf && player.brokeninf) {
             mult = new Decimal(0)
         }
         return mult

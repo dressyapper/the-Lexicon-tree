@@ -119,6 +119,12 @@ addLayer("B", {
         if (hasUpgrade("I", 11)) mult = mult.times(10)
         if (hasUpgrade("I", 13)) mult = mult.times(upgradeEffect("I", 13))
         if (hasUpgrade("I", 23)) mult = mult.times(1e15)
+
+        if (hasUpgrade("I", 43)) mult = mult.times(100)
+	    if (hasUpgrade("I", 53)) mult = mult.times(1e3)
+	    if (hasUpgrade("I", 63)) mult = mult.times(1e5)
+	    if (hasUpgrade("I", 73)) mult = mult.times(1e10)
+	    if (hasUpgrade("I", 83)) mult = mult.times(1e15)
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses

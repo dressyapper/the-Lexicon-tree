@@ -235,7 +235,7 @@ addLayer("E", {
     doReset(reset) {
         if (layers[reset].row <= this.row) return 
 
-        let keep = ["input", "energizer", "autoenwhenperp"]
+        let keep = ["input", "energizer", "autoenwhenperp", "autoenwhenreset"]
 
         if (player.E.autoenwhenreset) {
             player.E.input = "auto"

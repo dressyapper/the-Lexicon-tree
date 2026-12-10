@@ -706,11 +706,27 @@ addLayer("Ach", {
         85: {
             name: "I AM AUTOMATION",
             done() {
-                return player["&"].upgrades.length == 17
+                return player["&"].upgrades.length >= 17
             },
             tooltip() {
                 let desc = "Get 17 & upgrades"
                 return desc
+            },
+        },
+        86: {
+            name: "Infinity pro",
+            done() {
+                return player.I.upgrades.length >= 20
+            },
+            tooltip() {
+                let desc = "Get 20 I upgrades"
+                if (hasAchievement(this.layer, this.id)) {
+                    let effectdesc = "Unlock a new I buyable"
+                    return desc+"<br>Reward: "+effectdesc
+                }
+                else {
+                    return desc
+                }
             },
         },
         
