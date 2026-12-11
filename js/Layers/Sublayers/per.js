@@ -110,6 +110,11 @@ addLayer("%", {
     },
     getResetGain() {
         let req = new Decimal(player.points.add(1).log(10)).div(player[this.layer].formulaexp)
+
+
+
+
+        req = req.times(buyableEffect("%", 12))
         return req
     },
     getNextAt() {
@@ -259,7 +264,7 @@ addLayer("%", {
     },
     buyables: {
         11: {
-            title: "% Multi booster",
+            title: "% formula booster",
             description() {return "% formula goes from log10(x+1)/"+format(player["%"].formulaexp.div(this.effect(new Decimal(getBuyableAmount("%",11)))))+" to log10(x+1)/"+format(player["%"].formulaexp.div(this.effect(new Decimal(getBuyableAmount("%",11)).add(1))))},
             purchaseLimit() {
                 let limit = new Decimal(40)
@@ -305,6 +310,55 @@ addLayer("%", {
                 return x
             }
         },
+        12: {
+            title: "% Multiplier booster",
+            description() {return "3x %"},
+            purchaseLimit() {
+                let limit = new Decimal(10)
+
+                return limit.floor()
+            },
+            unlocked() {return player["%"].totalpercension.gte(1)},
+            cost(x) {
+                return new Decimal(2).pow(x.floor())
+            },
+            display() {
+                if (this.purchaseLimit() || !this.purchaseLimit() == Infinity) {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " %%" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "/"+format(this.purchaseLimit())+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x" 
+                }
+                else {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " %%" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+            },
+            canAfford() {
+                return player[this.layer].percension.gte(this.cost())
+            },
+            buy() {
+                if (player[this.layer].percension.sub(this.cost()).gte(0)){
+                    player[this.layer].percension = player[this.layer].percension.sub(this.cost())
+                    setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+                }
+            },
+            effect(x) {
+                let eff = new Decimal(3).pow(x)
+                return eff
+            },
+            style() {
+                if (this.canAfford()) {
+                    x = {
+
+                        backgroundColor: "lightblue"
+                    }
+                }
+                else {
+                    x = {
+                    }
+                }
+                return x
+            }
+        },
+
+
     },
     clickables: {
         "99991": {
