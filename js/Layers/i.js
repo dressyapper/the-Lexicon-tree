@@ -51,13 +51,6 @@ addLayer("I", {
                 player.$.points = player.$.points.add(2)
             }
         }
-        if (hasUpgrade("$", 13)) {
-            let ind = player.$.upgrades.indexOf(13)
-            if (ind != -1) {
-                player.$.upgrades.splice(ind, 1)
-                player.$.points = player.$.points.add(2)
-            }
-        }
 
         player["&"].points = new Decimal(0)
         player["&"].upgrades = []
