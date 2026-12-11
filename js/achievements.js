@@ -719,14 +719,7 @@ addLayer("Ach", {
                 return player.I.upgrades.length >= 20
             },
             tooltip() {
-                let desc = "Get 20 I upgrades"
-                if (hasAchievement(this.layer, this.id)) {
-                    let effectdesc = "Unlock a new I buyable"
-                    return desc+"<br>Reward: "+effectdesc
-                }
-                else {
-                    return desc
-                }
+                return "Get 20 I upgrades"
             },
         },
         

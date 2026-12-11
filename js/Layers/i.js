@@ -630,7 +630,7 @@ addLayer("I", {
         },
         2: {
             requirementDescription: "25000 Infinities",
-            effectDescription: "Unlock the Infinity tree",
+            effectDescription: "Unlock the Infinity tree & new buyable",
             unlocked() {return true},
             done() {return player.I.infinities.gte(25000)},
         },
@@ -668,7 +668,7 @@ addLayer("I", {
         12: {
             title: "Infinity Infinity Points",
             description: "3x Infinity Points",
-            unlocked() {return hasUpgrade("I", 21) && hasAchievement("Ach", 86)},
+            unlocked() {return hasUpgrade("I", 21) && hasMilestone("I", 2)},
             cost(x) {
                 if (x.eq(0)) {
                     return new Decimal(0)
