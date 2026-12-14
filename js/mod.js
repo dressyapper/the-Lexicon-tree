@@ -349,6 +349,9 @@ function fixOldSave(oldVersion){
 	if (typeof player.F.productname == "object") {
 		player.F.productname = ""
 	}
+	if (player.gameview.length == 0) {
+		player.gameview = [0]
+	}
 }
 
 function changeUpgSize(size) {
