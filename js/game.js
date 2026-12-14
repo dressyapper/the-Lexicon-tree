@@ -381,9 +381,9 @@ function gameLoop(diff) {
 	for (let x = maxRow; x >= 0; x--){
 		for (item in TREE_LAYERS[x]) {
 			let layer = TREE_LAYERS[x][item]
-			if (tmp[layer].autoPrestige && tmp[layer].canReset && !inChallenge("C", 16)) doReset(layer);
 			if (layers[layer].automate) layers[layer].automate();
 			if (tmp[layer].autoUpgrade) autobuyUpgrades(layer)
+			if (tmp[layer].autoPrestige && tmp[layer].canReset && !inChallenge("C", 16)) doReset(layer);
 		}
 	}
 
