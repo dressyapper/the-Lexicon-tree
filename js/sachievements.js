@@ -143,10 +143,36 @@ addLayer("Sach", {
             name: "Wrong way",
             done() {
                 let rng = Math.random()
-                return getPointGen().lte(new Decimal(2).pow(1024).pow(-1))
+                return getPointGen().lte(new Decimal(2).pow(1024).pow(-1)) && !player.paused
             },
             tooltip() {
-                let desc = "Get the other infinite gain"
+                let desc = "Get the other infinite gain (its not negative)"
+                return desc
+            },
+            style() {
+
+            }
+        },
+        12: {
+            name: "Nah i'd win",
+            done() {
+                return player.A.points.gte(tmp.B.requires) && inChallenge("I", 12) && !inChallenge("I", 15)
+            },
+            tooltip() {
+                let desc = "Prove an infinity challenge wrong"
+                return desc
+            },
+            style() {
+
+            }
+        },
+        13: {
+            name: "GET BACK TO WORK!!!!",
+            done() {
+                return player["("].bell > 100
+            },
+            tooltip() {
+                let desc = "We are trying to save someone here! They could be lost and hurt and all you are doing is..."
                 return desc
             },
             style() {

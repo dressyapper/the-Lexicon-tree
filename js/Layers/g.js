@@ -397,6 +397,26 @@ addLayer("G", {
             base.f = base.f.times(1e15)
         }
 
+        if (hasUpgrade("I", 122)) {
+            base.a = base.a.times(upgradeEffect("I", 122))
+            base["&"] = base["&"].times(upgradeEffect("I", 122))
+            base.b = base.b.times(upgradeEffect("I", 122))
+            base.c = base.c.times(upgradeEffect("I", 122))
+            base.d = base.d.times(upgradeEffect("I", 122))
+            base.e = base.e.times(upgradeEffect("I", 122))
+            base.f = base.f.times(upgradeEffect("I", 122))
+        }
+
+        if (player.I.feature.a) {
+            base.a = base.a.times(tmp.A.atomeff)
+            base["&"] = base["&"].times(tmp.A.atomeff)
+            base.b = base.b.times(tmp.A.atomeff)
+            base.c = base.c.times(tmp.A.atomeff)
+            base.d = base.d.times(tmp.A.atomeff)
+            base.e = base.e.times(tmp.A.atomeff)
+            base.f = base.f.times(tmp.A.atomeff)
+        }
+
         
 
         for (i in player.G.generators) {
@@ -511,11 +531,14 @@ addLayer("G", {
     effectDescription() {
         return "and your "+"nothing"+" boost nothing by "+"nothing"
     },
+    gameview() {
+        return 0
+    },
     layerShown(){
         if (player.F.total.gte(7) && hasUpgrade("F", 51) && hasUpgrade("F", 52) && hasUpgrade("F", 53) && hasUpgrade("F", 54)) {
             player[this.layer].shown = true
         }
-        return player[this.layer].shown
+        return player[this.layer].shown && player.gameview.includes(this.gameview())
     },
     upgrades: {
         11: {
@@ -1661,21 +1684,43 @@ addLayer("G", {
             name: "Generator C",
             challengeDescription() { 
                 if (true) {
-                    let x = "All C challenges at once but the B layer effect is 1.1^effect (capped at 1e150)"
+                    let x
+                    if (inChallenge("I", 15)) {
+                        x = "All C challenges at once but the B layer effect is 1.1^effect (capped at 1e150). B requires 1.5e5 A"
+                    }
+                    else {
+                        x = "All C challenges at once but the B layer effect is 1.1^effect (capped at 1e150)"  
+                    }
 
-                    if (challengeCompletions(this.layer, this.id) == 4)
-            {
-                                x = "All C challenges at once but the B layer effect is 1.2^effect (capped at 1e500)"
-                            }
+                    
+
+                    if (challengeCompletions(this.layer, this.id) == 4){
+                        if (inChallenge("I", 15)) {
+                            x = "All C challenges at once but the B layer effect is 1.1^effect (capped at 1e500) B requires 1.5e5 A"  
+                        }
+                        else {
+                            x = "All C challenges at once but the B layer effect is 1.1^effect (capped at 1e500)"
+                        }
+                    }
                     return x+"<br>"+challengeCompletions("G",this.id)+"/"+this.completionLimit
                 }
             },
             goalDescription() {
                 if (challengeCompletions(this.layer, this.id) == 0) {
-                    return "Get 1e26 LP"
+                    if (inChallenge("I", 15)) {
+                        return "Get 10 LP"
+                    }
+                    else {
+                        return "Get 1e26 LP"
+                    }
                 }
                 else if (challengeCompletions(this.layer, this.id) == 1) {
-                    return "Get 1e50 A"
+                    if (inChallenge("I", 15)) {
+                        return "Get 10 A"
+                    }
+                    else {
+                        return "Get 1e50 A"
+                    }
                 }
                 else if (challengeCompletions(this.layer, this.id) == 2) {
                     return "Get 1.5e6 B"
@@ -1689,10 +1734,21 @@ addLayer("G", {
             },
             canComplete(){
                 if (challengeCompletions(this.layer, this.id) == 0) {
-                    return player.points.gte(1e26)
+                    if (inChallenge("I", 15)) {
+                        return player.points.gte(10)
+                    }
+                    else {
+                        return player.points.gte(1e26)
+                    }
                 }
                 else if (challengeCompletions(this.layer, this.id) == 1) {
-                    return player.A.points.gte(1e50)
+                    if (inChallenge("I", 15)) {
+                        return player.A.points.gte(10)
+                    }
+                    else {
+                        return player.A.points.gte(1e50)
+                    }
+                    
                 }
                 else if (challengeCompletions(this.layer, this.id) == 2) {
                     return player.B.points.gte(1.5e6)

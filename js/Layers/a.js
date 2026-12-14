@@ -6,10 +6,11 @@ addLayer("A", {
         unlocked: true,
 		points: new Decimal(0),
         shown: true,
+        atoms: new Decimal(0),
     }},
     reachedinf() {
-        if (player[this.layer].points.gte(new Decimal(2).pow(1024))) {
-            player[this.layer].points = new Decimal(new Decimal(2).pow(1024))
+        if (player[this.layer].points.gte(1.79e308)) {
+            player[this.layer].points = new Decimal(1.79e308)
             player[this.layer].reachInf = true
         }
         else {
@@ -24,6 +25,10 @@ addLayer("A", {
         if (hasUpgrade("A", 35)) req = req.div(1.5)
         if (hasUpgrade("A", 43)) req = req.div(upgradeEffect("A", 43))
         if (hasUpgrade("A", 46)) req = req.div(1.5)
+        if (inChallenge("I", 12)) req = new Decimal(1.79e308)
+        if (inChallenge("I", 12)) req = req.div(inChallengeEffect("I", 12).pow(0.5))
+        if (inChallenge("I", 15)) req = req.div(inChallengeEffect("I", 15))
+        if (player.I.feature.a) req = req.div(tmp.A.atomeff)
         return req
     },
     autoUpgrade() {
@@ -113,24 +118,18 @@ addLayer("A", {
         if (hasUpgrade("I", 11)) mult = mult.times(10)
         if (hasUpgrade("I", 13)) mult = mult.times(upgradeEffect("I", 13))
         if (hasUpgrade("I", 23)) mult = mult.times(1e15)
-
-
-        if (hasUpgrade("I", 42)) mult = mult.times(1e3)
-	    if (hasUpgrade("I", 52)) mult = mult.times(1e6)
-	    if (hasUpgrade("I", 62)) mult = mult.times(1e10)
-	    if (hasUpgrade("I", 72)) mult = mult.times(1e15)
-	    if (hasUpgrade("I", 82)) mult = mult.times(1e20)
-
-
-
-        if (player[this.layer].reachInf && player.brokeninf) {
-            mult = new Decimal(0)
-        }
+        if (hasUpgrade("I", 121)) mult = mult.times(upgradeEffect("I", 121))
+        if (inChallenge("I", 12)) mult = new Decimal(1)
+        if (player.I.feature.a) mult = mult.div(tmp.A.atomdiv)
         return mult
     },
     onPrestige(gain) {
         if (tmp[this.layer].ampersandformula.gte(0.01)) {
             player["&"].points = player["&"].points.add(tmp[this.layer].ampersandformula)
+        }
+        if (tmp.A.atomgain.gte(1) && player.I.feature.a) {
+            player.A.atoms = player.A.atoms.add(tmp.A.atomgain)
+            player.A.points = new Decimal(0)
         }
     },
     doReset(reset) {
@@ -143,10 +142,44 @@ addLayer("A", {
 
         if (hasUpgrade("&",81)) player.A.buyables[11] = ampersandboosterbuyable
     },
+    atomgain() {
+        let a = new Decimal(player.A.points).div(1.79e308).floor()
+
+        return a
+    },
+    atomdiv() {
+        let x = new Decimal(1)
+        x = x.times(buyableEffect("A", 21))
+        if (hasMilestone("A", 4)) x = x.times(milestoneEffect("A", 4))
+
+
+
+
+        let eff = new Decimal(1).add(new Decimal(25).pow(player.A.atoms).sub(1).div(x))
+        eff = eff.div(buyableEffect("A", 22))
+        if (hasMilestone("A", 6)) eff = eff.div(1e10)
+        if (hasMilestone("A", 7)) eff = eff.div(1e150)
+
+
+
+        return eff
+    },
+    atomeff() {
+        let eff = new Decimal(1.1).pow(player.A.atoms)
+
+
+        return eff
+    },
+    tooltip() {
+        let x =  format(player.A.points)+" A"
+        if (player.I.feature.a) x += "<br>"+format(player.A.atoms)+" Atoms"
+
+        return x
+    },
     prestigeButtonText() {
         try {
             if (tmp[this.layer].layerShown && tmp[this.layer].ampersandformula.gte(1)) {
-                return `${player[this.layer].points.lt(1e3) ? (tmp[this.layer].resetDescription !== undefined ? tmp[this.layer].resetDescription : "Reset for ") : ""}+<b>${formatWhole(tmp[this.layer].resetGain)}</b> ${tmp[this.layer].resource} ${tmp[this.layer].resetGain.lt(100) && player[this.layer].points.lt(1e3) ? `<br><br>Next at ${(tmp[this.layer].roundUpCost ? formatWhole(tmp[this.layer].nextAt) : format(tmp[this.layer].nextAt))} ${tmp[this.layer].baseResource}` : ""}` + "<b><br> and +"+formatWhole(tmp[this.layer].ampersandformula)+" &"
+                return (!(player.A.reachInf && player.I.feature.a) ? `${player[this.layer].points.lt(1e3) ? (tmp[this.layer].resetDescription !== undefined ? tmp[this.layer].resetDescription : "Reset for ") : ""}+<b>${formatWhole(tmp[this.layer].resetGain)}</b> ${tmp[this.layer].resource} ${tmp[this.layer].resetGain.lt(100) && player[this.layer].points.lt(1e3) ? `<br><br>Next at ${(tmp[this.layer].roundUpCost ? formatWhole(tmp[this.layer].nextAt) : format(tmp[this.layer].nextAt))} ${tmp[this.layer].baseResource}` : ""}` + "<b><br> " : "<b>Reset for "+format(tmp.A.atomgain)+" Atom<b><br>") +formatWhole(tmp[this.layer].ampersandformula)+" &"
             }
             else {
                 return `${player[this.layer].points.lt(1e3) ? (tmp[this.layer].resetDescription !== undefined ? tmp[this.layer].resetDescription : "Reset for ") : ""}+<b>${formatWhole(tmp[this.layer].resetGain)}</b> ${tmp[this.layer].resource} ${tmp[this.layer].resetGain.lt(100) && player[this.layer].points.lt(1e3) ? `<br><br>Next at ${(tmp[this.layer].roundUpCost ? formatWhole(tmp[this.layer].nextAt) : format(tmp[this.layer].nextAt))} ${tmp[this.layer].baseResource}` : ""}`
@@ -169,6 +202,10 @@ addLayer("A", {
             if (inChallenge("G", 15)) cangen = false
 
 
+
+
+
+            if (player.A.reachInf) cangen = false
             return cangen
         }
         let pg = new Decimal(0)
@@ -198,7 +235,12 @@ addLayer("A", {
     hotkeys: [
         {key: "a", description: "A: Reset for A", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
-    layerShown(){return player[this.layer].shown},
+    gameview() {
+        return 0
+    },
+    layerShown(){
+        
+        return player[this.layer].shown && player.gameview.includes(this.gameview())},
     infoboxes: {
         start: {
             title: "The beginning",
@@ -589,7 +631,37 @@ addLayer("A", {
             description: "Double the Ampersand Booster cap",
             cost: new Decimal(1e50),
             unlocked() {return getBuyableAmount("A",11).eq(100) || hasUpgrade("A", 9991) || hasUpgrade("&", 81)},
-        }
+        },
+        9981: {
+            title: "A big boost for the Amazing 5",
+            description: "Lower B requirement based on A",
+            cost: new Decimal(1e7),
+            unlocked() {return inChallenge("I", 15)},
+            effectCap() {
+                let cap = new Decimal("1e777")
+
+
+                return cap
+            },
+            effect() {
+                let cap = this.effectCap()
+                let eff = player.A.points.pow(100).add(1)
+                if (eff.gte(cap)) {
+                    return cap
+                }
+                else {
+                    return eff
+                }
+            },
+            effectDisplay() {
+                if (this.effect().gte(this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+        },
         
     },
     milestones: {
@@ -610,6 +682,31 @@ addLayer("A", {
             effectDescription: "Unlock a buyable",
             unlocked() {return true},
             done() {return player.A.points.gte(1e43)},
+        },
+        4: {
+            requirementDescription: "25 Atoms",
+            effectDescription() {return "Energy decreases the A nerf by ^1/log1e10(x)<br>Currently: ^"+format(this.effect())} ,
+            effect() {return new Decimal(1).div(player.E.points.log(1e10))},
+            unlocked() {return player.I.feature.a},
+            done() {return player.A.atoms.gte(25)},
+        },
+        5: {
+            requirementDescription: "100 Atoms",
+            effectDescription() {return "Unlock a new buyable for Atoms"},
+            unlocked() {return player.I.feature.a},
+            done() {return player.A.atoms.gte(100)},
+        },
+        6: {
+            requirementDescription: "150 Atoms",
+            effectDescription() {return "/1e50 nerf"},
+            unlocked() {return player.I.feature.a},
+            done() {return player.A.atoms.gte(150)},
+        },
+        7: {
+            requirementDescription: "175 Atoms",
+            effectDescription() {return "Please stop spamming milestones, /1e150 nerf"},
+            unlocked() {return player.I.feature.a},
+            done() {return player.A.atoms.gte(150)},
         },
     },
     buyables: {
@@ -649,6 +746,76 @@ addLayer("A", {
                 return eff
             },
         },
+        21: {
+            title: "Atomic Ascension",
+            description: "Lower the A nerf from Atoms",
+            purchaseLimit: function() {
+                let limit = new Decimal(100)
+
+
+                return limit.floor()
+            },
+            unlocked() {return player.I.feature.a},
+            cost(x) {
+                return new Decimal(10).times(new Decimal(1.5).pow(x))
+            },
+            display() {
+                if (this.purchaseLimit()) {
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " Atoms" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "/"+this.purchaseLimit()+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x" 
+                }
+                else {
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " Atoms" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+            },
+            canAfford() {
+                return player["A"].atoms.gte(this.cost())
+            },
+            buy() {
+                if (player[this.layer].points.sign == -1) return
+                player.A.atoms = player.A.atoms.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+            },
+            effect(x) {
+                let eff = new Decimal(3).pow(x.times(10))
+
+                return eff
+            },
+        },
+        22: {
+            title: "Atomic Fluxation",
+            description: "Direct nerf to A nerf",
+            purchaseLimit: function() {
+                let limit = new Decimal(100)
+
+
+                return limit.floor()
+            },
+            unlocked() {return hasMilestone("A", 5)},
+            cost(x) {
+                return new Decimal(10).pow(x.div(3).add(1))
+            },
+            display() {
+                if (this.purchaseLimit()) {
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " Atoms" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "/"+this.purchaseLimit()+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x" 
+                }
+                else {
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " Atoms" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+            },
+            canAfford() {
+                return player["A"].atoms.gte(this.cost())
+            },
+            buy() {
+                if (player[this.layer].points.sign == -1) return
+                player.A.atoms = player.A.atoms.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+            },
+            effect(x) {
+                let eff = new Decimal(1000).pow(x.pow(2))
+
+                return eff
+            },
+        },
     },
     clickables: {
         11: {
@@ -674,7 +841,7 @@ addLayer("A", {
                 "main-display",
                 "prestige-button",
                 "blank",
-                ["upgrades",[1,2,3,4,5]],
+                ["upgrades",[1,2,3,4,5,998]],
                 "blank",
                 ["infobox", "start"],
             ],
@@ -698,12 +865,30 @@ addLayer("A", {
                 "main-display",
                 "prestige-button",
                 "blank",
-                "buyables",
-                ["upgrades", [999]],
+                ["buyable", [11]],
+                ["upgrade", [9991]],
                 "blank",
             ],
     
             unlocked() {return hasMilestone("A", 3)}
+        },
+        "Atoms": {
+            content: [
+                "main-display",
+                "prestige-button",
+                "blank",
+                ["display-text", function() { 
+                    return 'You have <h2 style="color: red; text-shadow: 0px 0px 10px red; display: inline;">' + format(player.A.atoms, 2) + '</h2><span> Atoms</span>';
+                }],
+                ["display-text", function() { 
+                    return 'Atoms are boosting all layers by <h2>'+format(tmp.A.atomeff)+'x</h2> but are dividing A gain by <h2>/'+format(tmp.A.atomdiv);
+                }],
+                "blank",
+                "blank",
+                ["buyables", [2]],
+            ],
+    
+            unlocked() {return player.I.feature.a}
         },
     },
 })

@@ -34,6 +34,9 @@ addLayer("E", {
             }
         }
     },
+    autoPrestige() {
+        return hasUpgrade("&", 91)
+    },
     color: "rgb(0, 255, 255)",
     requires() {
         let req = new Decimal(30000)
@@ -94,6 +97,8 @@ addLayer("E", {
         if (hasUpgrade("I", 11)) req = req.times(10)
         if (hasUpgrade("I", 13)) req = req.times(upgradeEffect("I", 13))
         if (hasUpgrade("I", 23)) req = req.times(1e15)
+        if (hasUpgrade("I", 121)) req = req.times(upgradeEffect("I", 121))
+        if (player.I.feature.a) req = req.times(tmp.A.atomeff)
 
         return req
     },
@@ -126,7 +131,7 @@ addLayer("E", {
         let pg = new Decimal(0)
 
         
-        if (hasUpgrade("I", 22) && player.points.gte(1e100)) pg = pg.add(0.1)
+        if (hasUpgrade("I", 22) && player.points.gte(1e100) && player.I.total.gte(1) && !player.inChallenge) pg = pg.add(0.1)
 
 
 
@@ -226,11 +231,14 @@ addLayer("E", {
     hotkeys: [
         {key: "e", description: "e: Reset for E", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
+    gameview() {
+        return 0
+    },
     layerShown(){
         if (player.D.points.gte(50000) && hasUpgrade("D", 15)) {
             player[this.layer].shown = true
         }
-        return player[this.layer].shown
+        return player[this.layer].shown && player.gameview.includes(this.gameview())
     }, 
     doReset(reset) {
         if (layers[reset].row <= this.row) return 
@@ -244,8 +252,8 @@ addLayer("E", {
         layerDataReset(this.layer, keep)
     },
     reachedinf() {
-        if (player[this.layer].points.gte(new Decimal(2).pow(1024))) {
-            player[this.layer].points = new Decimal(new Decimal(2).pow(1024))
+        if (player[this.layer].points.gte(1.79e308)) {
+            player[this.layer].points = new Decimal(1.79e308)
             player[this.layer].reachInf = true
         }
         else {

@@ -7,8 +7,18 @@ addLayer("^", {
     startData() { return {
         unlocked: true,
         shown: false,
+        points: new Decimal(0),
 
-		points: new Decimal(0),
+        ore: {
+            maxhealth: new Decimal(15),
+            health: new Decimal(15),
+            text: "ju"
+        },
+
+        damage: new Decimal(1),
+
+
+
 
         trueclicks: new Decimal(0),
     }},
@@ -31,6 +41,26 @@ addLayer("^", {
 
 
     },
+
+
+    resetprevgame() {
+        if (!player.switchedtominergame) {
+            delete player["^"].earn
+            delete player["^"].clicks
+            delete player["^"].chargedpoints
+            delete player["^"].modbonus
+            delete player["^"].enabledmods
+            delete player["^"].currentmod
+            delete player["^"].highestmod
+            delete player["^"].earncap
+
+            player["^"].upgrades = []
+            player["^"].points = new Decimal(0)
+            player.switchedtominergame = true
+        }
+    },
+
+    
     row: "side", // Row the layer is in on the tree (0 is the first row)
     resetsNothing: true,
     layerShown(){
@@ -44,7 +74,7 @@ addLayer("^", {
             title: "Mine",
             canClick() {return true},
             onClick() {
-                
+                player["^"].ore.health = player["^"].ore.health.sub(player["^"].damage)
             },
             display() {
                 return ""
@@ -57,55 +87,39 @@ addLayer("^", {
 
     upgrades: {
         11: {
-            title: "^ initialisation",
+            title: "",
             description: "+0.1 ^ earn",
             cost: new Decimal(15),
             unlocked() {return true},
         },
-        
-        
     },
     milestones: {
-
     },
     buyables: {
-        11: {
-            title: "^ Exponential Increase",
-            description: "Boost ^ exponentially",
-            purchaseLimit() {
-                return new Decimal(Infinity)
-            },
-            unlocked() {return false},
-            cost(x) {
-            },
-            display() {
-                return ""+this.description+"<br>Cost: " + format(this.cost()) + " ^" + "<br>Bought: " + getBuyableAmount(this.layer, this.id)+"<br>Effect: ^"+format(buyableEffect(this.layer, this.id))
-            },
-            canAfford() {
-                return true
-            },
-            buy() {
-                if (player[this.layer].points.sign == -1) return
-                player[this.layer].points = player[this.layer].points.sub(this.cost())
-                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
-            },
-            effect(x) {
-                eff = x
-
-               
-
-                return eff
-            },
+    },
+    bars: {
+        ore: {
+            direction: RIGHT,
+            width: 500,
+            height: 50,
+            display() {return player["^"].ore.health+"/"+player["^"].ore.maxhealth},
+            progress() { return player["^"].ore.health.div(player["^"].ore.maxhealth) },
+            fillStyle() {
+                return {"background": "red"}
+            }
         },
     },
     tabFormat: {
         "^": {
             content: [
                 "main-display",
-                ["clickable",[11]],
                 "blank",
                 ["upgrades",[1,2,3,4,5,6,7]],
-                ["buyables", [1]],
+                ["display-text", () => {
+                    return player["^"].ore.text
+                }],
+                ["bar", "ore"],
+                ["clickable",[11]],
                 ["infobox", "minigame"],
             ],
     

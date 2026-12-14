@@ -31,8 +31,9 @@ function getStartPlayer() {
 
 	if (addedPlayerData) {
 		extradata = addedPlayerData();
-		for (thing in extradata)
+		for (thing in extradata) {
 			playerdata[thing] = extradata[thing];
+		}
 	}
 
 	playerdata.infoboxes = {};
@@ -217,6 +218,10 @@ function load() {
 	updateTemp();
 	updateTabFormats()
 	loadVue();
+
+	if (player.gameview && !player.gameview.includes) {
+		player.gameview = [0]
+	}
 }
 
 function loadOptions() {

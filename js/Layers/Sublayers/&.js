@@ -45,22 +45,38 @@ addLayer("&", {
     ],
     resetsNothing: true,
     branches: ["A", "&"],
+    gameview() {
+        return 0
+    },
     layerShown(){
         if (hasUpgrade("$",11) || hasMilestone("A", 2)) {
             player[this.layer].shown = true
         }
-        return player[this.layer].shown
+        return player[this.layer].shown && player.gameview.includes(this.gameview())
     },
     constant() {
-        if (hasUpgrade("&", 71) && player.auto.bbuyables && !inChallenge("C", 14)) {
-            buyBuyable("B", 11)
-            if (hasUpgrade("B", 31)) {
-                buyBuyable("B", 12)
-            }
-        }   
+        if (!player.paused) {
+            if (hasUpgrade("&", 71) && player.auto.bbuyables && !inChallenge("C", 14)) {
+                buyBuyable("B", 11)
+                if (hasUpgrade("B", 31)) {
+                    buyBuyable("B", 12)
+                }
+            }   
 
-        if (hasUpgrade("&", 83) && hasUpgrade("F", 61)) {
-            buyBuyable("F", 11)
+            if (hasUpgrade("&", 83) && hasUpgrade("F", 61)) {
+                buyBuyable("F", 11)
+            }
+            if (hasUpgrade("&", 81) && hasMilestone("A", 3)) {
+                buyBuyable("A", 11)
+            }
+            if (hasUpgrade("&", 92)) {
+                buyBuyable("B", 36)
+                buyBuyable("B", 32)
+                buyBuyable("B", 33)
+                buyBuyable("B", 34)
+                buyBuyable("B", 35)
+                buyBuyable("B", 31)
+            }
         }
     },
 
@@ -169,7 +185,7 @@ addLayer("&", {
         },
         81: {
             title: "Akeep buyable",
-            description: "Keep Ampersand booster",
+            description: "Keep & Autobuy Ampersand booster",
             cost: new Decimal("1e520"),
             unlocked() {return true},
         },
@@ -188,27 +204,32 @@ addLayer("&", {
                     return "+"+format(upgradeEffect(this.layer, this.id))+""
                 }
             },
-            unlocked() {return player.H.total.gte(100) || hasUpgrade("H", 82) || player.I.infinities.gte(1)},
+            unlocked() {return player.H.total.gte(100) || hasUpgrade("H", 82) || player.I.infinities.gte(1) || hasUpgrade(this.layer, this.id)},
         },
         83: {
             title: "AutoEnergyFactory",
             description: "Buy Energy Factories constantly",
             cost: new Decimal("1e720"),
-            unlocked() {return player.H.total.gte(1000)},
+            unlocked() {return player.H.total.gte(1000) || hasUpgrade(this.layer, this.id)},
         },
         84: {
             title: "AutoFactory",
             description: "Autobuy Factories as soon as you can reset for them",
             cost: new Decimal("1e700"),
-            unlocked() {return player.I.infinities.gte(10)},
+            unlocked() {return player.I.infinities.gte(10) || hasUpgrade(this.layer, this.id)},
         },
         91: {
-            title: "Best factory?",
-            description: "Factories no longer reset anything",
-            cost: new Decimal("1e740"),
-            unlocked() {return player.I.infinities.gte(1000)},
+            title: "AutoEnergyReset",
+            description: "Auto reset energy as soon as you can reset for it",
+            cost: new Decimal("1e800"),
+            unlocked() {return player.I.infinities.gte(2) || hasUpgrade(this.layer, this.id)},
         },
-
+        92: {
+            title: "idk what to name these anymore",
+            description: "Constantly buy Buyable Power buyables",
+            cost: new Decimal("1e1250"),
+            unlocked() {return player.B.power.gte(1e50) || hasUpgrade(this.layer, this.id)},
+        },
     },
     milestones: {
         1: {

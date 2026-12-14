@@ -144,11 +144,14 @@ addLayer("%", {
     hotkeys: [
         {key: "p", description: "P: Reset for prestige points", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
+    gameview() {
+        return 0
+    },
     layerShown(){
         if (hasMilestone("I", 1)) {
             player[this.layer].shown = true
         }
-        return player[this.layer].shown
+        return player[this.layer].shown && player.gameview.includes(this.gameview())
     },
     infoboxes: {
         format: {
@@ -297,7 +300,7 @@ addLayer("%", {
                 return eff
             },
             style() {
-                if (this.canAfford()) {
+                if (this.canAfford() && !getBuyableAmount(this.layer, this.id).eq(this.purchaseLimit())) {
                     x = {
 
                         backgroundColor: "lightblue"
@@ -344,7 +347,7 @@ addLayer("%", {
                 return eff
             },
             style() {
-                if (this.canAfford()) {
+                if (this.canAfford() && !getBuyableAmount(this.layer, this.id).eq(this.purchaseLimit())) {
                     x = {
 
                         backgroundColor: "lightblue"
@@ -425,7 +428,7 @@ addLayer("%", {
             requirement() {
                 return player.I.infinities.gte(100)
             },
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
+            canClick() {return player[this.layer].points.gt(0) && (player.I.infinities.gte(this.requirement()) || (player[this.layer].boostunlock[this.layerid])) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap) },
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {
@@ -491,7 +494,7 @@ addLayer("%", {
             requirement() {
                 return player.I.infinities.gte(250)
             },
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
+            canClick() {return player[this.layer].points.gt(0) && (player.I.infinities.gte(this.requirement()) || (player[this.layer].boostunlock[this.layerid])) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap) },
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {
@@ -554,7 +557,7 @@ addLayer("%", {
             requirement() {
                 return player.I.infinities.gte(500)
             },
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
+            canClick() {return player[this.layer].points.gt(0) && (player.I.infinities.gte(this.requirement()) || (player[this.layer].boostunlock[this.layerid])) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap) },
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {
@@ -618,7 +621,7 @@ addLayer("%", {
             requirement() {
                 return player.I.infinities.gte(1000)
             },
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
+            canClick() {return player[this.layer].points.gt(0) && (player.I.infinities.gte(this.requirement()) || (player[this.layer].boostunlock[this.layerid])) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap) },
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {
@@ -677,7 +680,7 @@ addLayer("%", {
                 return player.I.infinities.gte(1500)
             },
             unlocked() {return hasMilestone("%", 11)},
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
+            canClick() {return player[this.layer].points.gt(0) && (player.I.infinities.gte(this.requirement()) || (player[this.layer].boostunlock[this.layerid])) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap) },
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {
@@ -741,7 +744,7 @@ addLayer("%", {
                 return player.I.infinities.gte(2000)
             },
             unlocked() {return hasMilestone("%", 12)},
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
+            canClick() {return player[this.layer].points.gt(0) && (player.I.infinities.gte(this.requirement()) || (player[this.layer].boostunlock[this.layerid])) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap) },
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {
@@ -800,7 +803,7 @@ addLayer("%", {
                 return player.I.infinities.gte(2500)
             },
             unlocked() {return hasMilestone("%", 13)},
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
+            canClick() {return player[this.layer].points.gt(0) && (player.I.infinities.gte(this.requirement()) || (player[this.layer].boostunlock[this.layerid])) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap) },
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {
@@ -859,7 +862,7 @@ addLayer("%", {
                 return player.I.infinities.gte(3000)
             },
             unlocked() {return hasMilestone("%", 14)},
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
+            canClick() {return player[this.layer].points.gt(0) && (player.I.infinities.gte(this.requirement()) || (player[this.layer].boostunlock[this.layerid])) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap) },
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {
@@ -918,7 +921,7 @@ addLayer("%", {
                 return player.I.infinities.gte(3500)
             },
             unlocked() {return hasMilestone("%", 15)},
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
+            canClick() {return player[this.layer].points.gt(0) && (player.I.infinities.gte(this.requirement()) || (player[this.layer].boostunlock[this.layerid])) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap) },
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {
@@ -985,7 +988,7 @@ addLayer("%", {
                 return player.I.infinities.gte(4000)
             },
             unlocked() {return hasMilestone("%", 16)},
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
+            canClick() {return player[this.layer].points.gt(0) && (player.I.infinities.gte(this.requirement()) || (player[this.layer].boostunlock[this.layerid])) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap) },
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {
@@ -1046,7 +1049,7 @@ addLayer("%", {
                 return player.I.infinities.gte(5000)
             },
             unlocked() {return hasMilestone("%", 17)},
-            canClick() {return player[this.layer].points.gt(0) || (player.I.infinities.gte(this.requirement()) && !player[this.layer].boostunlock[this.layerid]) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap)},
+            canClick() {return player[this.layer].points.gt(0) && (player.I.infinities.gte(this.requirement()) || (player[this.layer].boostunlock[this.layerid])) && player[this.layer].boost[this.layerid].lt(player[this.layer].amtcap) },
             onClick() {
                 if (!player[this.layer].boostunlock[this.layerid]) {
                     if (this.requirement()) {

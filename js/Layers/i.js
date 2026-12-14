@@ -7,6 +7,37 @@ addLayer("I", {
 		points: new Decimal(0),
         infgain: new Decimal(1),
         infinities: new Decimal(0),
+
+        infinitytime: 0,
+        treepoints: new Decimal(0),
+        treefinities: new Decimal(0),
+
+        tpgain: new Decimal(1),
+        tfgain: new Decimal(1),
+        itmult: 1,
+
+        enchanted: {
+            time: new Decimal(0),
+            compressed: new Decimal(0),
+            infinity: new Decimal(0),
+        },
+
+        totalenchanted: {
+            time: new Decimal(0),
+            compressed: new Decimal(0),
+            infinity: new Decimal(0),
+        },
+
+        feature: {
+            a: false,
+            b: false,
+            c: false,
+            d: false,
+            e: false,
+            f: false,
+            g: false, 
+            h: false, 
+        }
     }},
     color: "rgb(255, 255, 255)",
     milestonePopups: true,
@@ -30,30 +61,44 @@ addLayer("I", {
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
         mult = mult.times(buyableEffect("I", 12))
+        if (hasUpgrade("I", 153)) mult = mult.times(5)
+        if (hasChallenge("I", 15)) mult = mult.times(challenge("I", 15).infinitypoint)
         return mult
+    },
+    gainExp() { // Calculate the exponent on main currency from bonuses
+        let exp = new Decimal(1)
+
+
+        return exp
     },
     infinitygain() {
         let i = new Decimal(1)
-
+        
         i = i.times(buyableEffect("I", 11))
         if (hasUpgrade("I", 25)) i = i.times(3)
         i = i.times(new Decimal(player["%"] ? new Decimal(player["%"].effect.i).add(1) : 1))
+        if (hasUpgrade("I", 152)) i = i.times(5)
+        if (inChallenge("I", 11) && hasMilestone("I", 3)) i = i.times(1500)
+        if (hasChallenge("I", 15)) i = i.times(challenge("I", 15).infinity)
 
 
 
         player.I.infgain = i
     },
     onPrestige(gain) {
-        if (hasUpgrade("$", 16)) {
-            let ind = player.$.upgrades.indexOf(16)
-            if (ind != -1) {
-                player.$.upgrades.splice(ind, 1)
-                player.$.points = player.$.points.add(2)
+        if (!hasChallenge("I", 11)) {
+            if (hasUpgrade("$", 16)) {
+                let ind = player.$.upgrades.indexOf(16)
+                if (ind != -1) {
+                    player.$.upgrades.splice(ind, 1)
+                    player.$.points = player.$.points.add(2)
+                }
             }
+
+            player["&"].points = new Decimal(0)
+            player["&"].upgrades = []
         }
 
-        player["&"].points = new Decimal(0)
-        player["&"].upgrades = []
         setBuyableAmount("B", 11, new Decimal(0))
         setBuyableAmount("B", 12, new Decimal(0))
 
@@ -65,11 +110,18 @@ addLayer("I", {
 
         player.I.infinities = player.I.infinities.add(player.I.infgain)
 
+        if (hasMilestone("I", 2)) {
+            player.I.infinitytime += player.I.resetTime * player.I.itmult
+            player.I.treepoints = player.I.treepoints.add(player.I.tpgain)
+            player.I.treefinities = player.I.treefinities.add(player.I.tfgain)
+        }
+
     },
     doReset(reset) {
         if (layers[reset].row <= this.row) return 
 
-        let keep = [""]
+        let keep = ["features"]
+
 
         layerDataReset(this.layer, keep)
 
@@ -89,32 +141,35 @@ addLayer("I", {
     },
     passiveGeneration() {
         function cangenerate() {
-            let cangen = false
+            let cangen = true
 
 
             return cangen
         }
 
-
+        if (hasUpgrade("I", 181)) pg = new Decimal(0.1)
         if (!cangenerate()) {
             pg = new Decimal(0)
         }
         return pg
     },
-    gainExp() { // Calculate the exponent on main currency from bonuses
-        let exp = new Decimal(1)
+    update(diff) {
+        let pg = new Decimal(0)
 
-
-        return exp
+        if (hasUpgrade("I", 181)) pg = new Decimal(0.1)
+        player.I.infinities = player.I.infinities.add(player.I.infgain.times(diff))
     },
     row: 9, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
         {key: "i", description: "I: Reset for I", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
+    gameview() {
+        return 0
+    },
     layerShown(){if (player.points.gte(1.79e308)) {
         player[this.layer].shown = true
     }
-    return player[this.layer].shown},
+    return player[this.layer].shown && player.gameview.includes(this.gameview())},
     infoboxes: {
         start: {
             title: "Infinity",
@@ -129,6 +184,32 @@ addLayer("I", {
     effectDescription() {
         let x = ""
         return x
+    },
+    inftree() {
+        let it = 1
+
+        if (player.points.gte(1.79e308)) {it = it * 1.5}
+        if (hasUpgrade("I", 163)) {it = it * 10}
+        if (hasUpgrade("I", 162)) {it = it * 15}
+        if (hasUpgrade("I", 161)) {it = it * 16}
+        if (hasUpgrade("I", 164)) {it = it * upgradeEffect("I", 164)}
+        player.I.itmult = it * player.gameSpeed
+
+
+
+
+        let tp = new Decimal(1)
+        if (hasUpgrade("I", 141)) tp = tp.times(upgradeEffect("I", 141))
+        if (hasChallenge("I", 14)) tp = tp.times(challengeEffect("I", 14))
+        player.I.tpgain = tp.floor()
+
+
+
+
+        let tf = new Decimal(1)
+        if (hasUpgrade("I", 142)) tf = tf.times(upgradeEffect("I", 142))
+        if (hasChallenge("I", 14)) tf = tf.times(challengeEffect("I", 14))
+        player.I.tfgain = tf.floor()
     },
     upgrades: {
         11: {
@@ -150,19 +231,27 @@ addLayer("I", {
                 }
 
 
-                return eff
+                if (eff.gte(this.effectCap())) {
+                    return this.effectCap()
+                }
+                else {
+                    return eff
+                }
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id))+"x"
+            },
+            effectCap() {
+                return new Decimal(1e15)
             },
             unlocked() {return hasUpgrade("I", 11)},
         },
         13: {
             title: "Synergy Point",
-            description() {return "Total Infinity Points boost A-H capped at "+format(this.effectCap())+" (for every "+format(this.capincrease())+" infinities, cap increased by 100x)"+(this.effect().gte(this.effectCap()) ? "(CAPPED)" : "")},
+            description() {return "Total Infinity Points boost A-H "+(this.effect().gte(this.effectCap()) ? "(CAPPED)" : "")},
             cost: new Decimal(1),
             effect() {
-                let eff = new Decimal(1.05).pow(player.I.total.add(1))
+                let eff = new Decimal(1.01).pow(player.I.total.add(1)).log(10)
 
 
                 
@@ -175,16 +264,7 @@ addLayer("I", {
                 }
             },
             effectCap() {
-                let cap = new Decimal(100)
-
-                cap = cap.times(new Decimal(15).pow(player.I.infinities.div(this.capincrease()).floor()))
-
-                return cap
-            },
-            capincrease() {
-                let inc = new Decimal(100)
-
-                return inc
+                return new Decimal(1000)
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id))+"x"
@@ -224,7 +304,7 @@ addLayer("I", {
         },
         22: {
             title: "Perpetual Infinity",
-            description() {return "Perpetual Energy is always shown and generate 10% of your energy if points are over 1e100"},
+            description() {return "Perpetual Energy is always shown and generate 10% of your energy if points are over 1e100 AND you have atleast 1 I in total (does not work inside challenges)"},
             cost: new Decimal(1),
             unlocked() {return hasUpgrade("I", 21)},
         },
@@ -258,368 +338,2254 @@ addLayer("I", {
 
 
 
-        31: {
+        101: {
             title: "The Tree",
             description() {return "Begin"},
             cost: new Decimal(0),
-            branches: ["41","42","43","44","45"],
+            branches: [],
             unlocked() {return hasMilestone("I",2)},
         },
-        41: {
-            title: "Point Boost I",
-            required() {
-                return hasUpgrade(this.layer, 31)
-            },
-            description() {
-                let desc = "1e5x LP"
+        111: {
+            title: "Time",
+            branches: [101],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
 
-                return desc
+                c = l.join(",<br>")
+
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
             },
-            cost: new Decimal(1),
-            branches: ["51"],
+            desc() {
+                return "Boost LP based on I reset time"
+            },
+            effectCap() {
+                let cap = new Decimal(1e10)
+                return cap
+            },
+            effect() {
+                let cap = this.effectCap()
+                let eff = new Decimal(10).pow(new Decimal(player.I.resetTime).div(3600))
+
+                eff = eff.pow(new Decimal(1).div(eff.add(1).log(10).div(cap.log(10))))
+
+
+                if (eff.gte(cap)) {
+                    return cap
+                }
+                else {
+                    return eff
+                }
+            },
+            effectDisplay() {
+                if (this.effect().gte(this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+            required: 101,
+            cost: {
+                t: new Decimal(2),
+                c: new Decimal(0),
+                i: new Decimal(0)
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
-        },
-        51: {
-            title: "Point Boost II",
-            required() {
-                return hasUpgrade(this.layer, 41)
-            },
-            description() {
-                let desc = "1e10x LP"
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
 
-                return desc
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+
+
+                }
+
+
+
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+
             },
-            cost: new Decimal(3),
-            branches: ["61"],
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
+        },
+        112: {
+            title: "Compression",
+            branches: [101],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+
+                c = l.join(",<br>")
+
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
+            },
+            desc() {
+                return "Boost LP based on infinities"
+            },
+            effectCap() {
+                let cap = new Decimal(1e7)
+                return cap
+            },
+            effect() {
+                let cap = this.effectCap()
+                let eff = new Decimal(1.001).pow(player.I.infinities)
+
+
+                if (eff.gte(cap)) {
+                    return cap
+                }
+                else {
+                    return eff
+                }
+            },
+            effectDisplay() {
+                if (this.effect().gte(this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+            required: 101,
+            cost: {
+                t: new Decimal(0),
+                c: new Decimal(1),
+                i: new Decimal(0)
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
-        },
-        61: {
-            title: "Point Boost III",
-            required() {
-                return hasUpgrade(this.layer, 51)
-            },
-            description() {
-                let desc = "1e15x LP"
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
 
-                return desc
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+
+
+                }
+
+
+
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+
             },
-            cost: new Decimal(10),
-            branches: ["71"],
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
+        },
+        113: {
+            title: "Infinity * 2",
+            branches: [101],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+
+                c = l.join(",<br>")
+
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
+            },
+            desc() {
+                return "Boost LP based on infinity points"
+            },
+            effectCap() {
+                let cap = new Decimal(1e7)
+                return cap
+            },
+            effect() {
+                let cap = this.effectCap()
+                let eff = new Decimal(5).pow(player.I.points).pow(0.1)
+
+
+                if (eff.gte(cap)) {
+                    return cap
+                }
+                else {
+                    return eff
+                }
+            },
+            effectDisplay() {
+                if (this.effect().gte(this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+            required: 101,
+            cost: {
+                t: new Decimal(0),
+                c: new Decimal(0),
+                i: new Decimal(1),
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
-        },
-        71: {
-            title: "Point Boost IV",
-            required() {
-                return hasUpgrade(this.layer, 61)
-            },
-            description() {
-                let desc = "1e20x LP"
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
 
-                return desc
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+
+
+                }
+
+
+
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+
             },
-            cost: new Decimal(25),
-            branches: ["81"],
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
+        },
+        121: {
+            title: "Decade",
+            branches: [111],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+
+                c = l.join(",<br>")
+
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
+            },
+            desc() {
+                return "Boost A-E based on Infinity Time"
+            },
+            effectCap() {
+                let cap = new Decimal(1e7)
+                return cap
+            },
+            effect() {
+                let cap = this.effectCap()
+                let eff = new Decimal(1.1).pow(player.I.infinitytime)
+
+
+                if (eff.gte(cap)) {
+                    return cap
+                }
+                else {
+                    return eff
+                }
+            },
+            effectDisplay() {
+                if (this.effect().gte(this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+            required: 111,
+            cost: {
+                t: new Decimal(3),
+                c: new Decimal(0),
+                i: new Decimal(0),
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
-        },
-        81: {
-            title: "Point Boost V",
-            required() {
-                return hasUpgrade(this.layer, 71)
-            },
-            description() {
-                let desc = "1e25x LP"
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
 
-                return desc
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+
+
+                }
+
+
+
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+
             },
-            cost: new Decimal(100),
-            branches: [],
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
+        },
+        122: {
+            title: "Production Compaction",
+            branches: [112],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+
+                c = l.join(",<br>")
+
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
+            },
+            desc() {
+                return "Boost Factory AND Generator base based on infinities"
+            },
+            effectCap() {
+                let cap = new Decimal(1e5)
+                return cap
+            },
+            effect() {
+                let cap = this.effectCap()
+                let eff = new Decimal(10).pow(new Decimal(1.00003).pow(player.I.infinities))
+
+
+                if (eff.gte(cap)) {
+                    return cap
+                }
+                else {
+                    return eff
+                }
+            },
+            effectDisplay() {
+                if (this.effect().gte(this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+            required: 112,
+            cost: {
+                t: new Decimal(0),
+                c: new Decimal(1),
+                i: new Decimal(0)
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
+
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+
+
+                }
+
+
+
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+
+            },
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
         },
+        123: {
+            title: "Hydrocent",
+            branches: [113],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
 
+                c = l.join(",<br>")
 
-        42: {
-            title: "A Boost I",
-            required() {
-                return hasUpgrade(this.layer, 31)
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
             },
-            description() {
-                let desc = "1e3x A"
-
-                return desc
+            desc() {
+                return "% lowers the H requirement (capped at 1e25)"
             },
-            cost: new Decimal(2),
-            branches: ["52"],
+            required: 113,
+            cost: {
+                t: new Decimal(0),
+                c: new Decimal(0),
+                i: new Decimal(2)
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
-        },
-        52: {
-            title: "A Boost II",
-            required() {
-                return hasUpgrade(this.layer, 42)
-            },
-            description() {
-                let desc = "1e6x A"
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
 
-                return desc
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+
+
+                }
+
+
+
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+
             },
-            cost: new Decimal(6),
-            branches: ["62"],
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
+        },
+        131: {
+            title: "Infinity Challenge 1",
+            branches: [121,122,123],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+
+                c = l.join(",<br>")
+
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
+            },
+            desc() {
+                return "Unlock Infinity challenge 1"
+            },
+            required: [121,122,123],
+            cost: {
+                t: new Decimal(1),
+                c: new Decimal(1),
+                i: new Decimal(1)
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
+
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+
+
+                }
+
+
+
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+
+            },
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
         },
-        62: {
-            title: "A Boost III",
+        141: {
+            title: "Eternal Infinities",
+            branches: [131],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+
+                c = l.join(",<br>")
+
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
+            },
+            desc() {
+                return "Increase TP gain by Infinities"
+            },
             required() {
-                return hasUpgrade(this.layer, 52)
+                return hasChallenge("I", 11)
             },
-            description() {
-                let desc = "1e10x A"
-
-                return desc
+            cost: {
+                t: new Decimal(1),
+                c: new Decimal(10),
+                i: new Decimal(3)
             },
-            cost: new Decimal(20),
-            branches: ["72"],
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
+
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+
+
+                }
+
+
+
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+
+            },
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            effectCap() {
+                let cap = new Decimal(250)
+                return cap
+            },
+            effect() {
+                let cap = this.effectCap()
+                let eff = player.I.infinities.pow(0.1).floor()
+
+                if (hasChallenge("I", 12)) eff = eff.times(3)
+
+
+                if (eff.gte(cap)) {
+                    return cap
+                }
+                else {
+                    return eff
+                }
+            },
+            effectDisplay() {
+                if (this.effect().gte(this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
         },
-        72: {
-            title: "A Boost IV",
+        142: {
+            title: "Eternal Points",
+            branches: [131],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+
+                c = l.join(",<br>")
+
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
+            },
+            desc() {
+                return "Increase TF gain by Infinity Points"
+            },
             required() {
-                return hasUpgrade(this.layer, 62)
+                return hasChallenge("I", 11)
             },
-            description() {
-                let desc = "1e15x A"
-
-                return desc
+            cost: {
+                t: new Decimal(1),
+                c: new Decimal(3),
+                i: new Decimal(10)
             },
-            cost: new Decimal(50),
-            branches: ["82"],
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
-        },
-        82: {
-            title: "A Boost V",
-            required() {
-                return hasUpgrade(this.layer, 72)
-            },
-            description() {
-                let desc = "1e20x A"
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
 
-                return desc
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+
+
+                }
+
+
+
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+
             },
-            cost: new Decimal(200),
-            branches: [],
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            effectCap() {
+                let cap = new Decimal(500)
+                return cap
+            },
+            effect() {
+                let cap = this.effectCap()
+                let eff = player.I.points.pow(0.2).floor()
+
+                if (hasChallenge("I", 13)) eff = eff.times(3)
+
+
+                if (eff.gte(cap)) {
+                    return cap
+                }
+                else {
+                    return eff
+                }
+            },
+            effectDisplay() {
+                if (this.effect().gte(this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
+        },
+        151: {
+            title: "Infinity Challenge 2",
+            branches: [141],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+
+                c = l.join(",<br>")
+
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
+            },
+            desc() {
+                return "Unlock Infinity challenge 2"
+            },
+            required: [141],
+            cost: {
+                t: new Decimal(0),
+                c: new Decimal(15),
+                i: new Decimal(0),
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
+
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+
+
+                }
+
+
+
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+
+            },
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
         },
+        152: {
+            title: "Infinity Infinity",
+            branches: [141],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
 
+                c = l.join(",<br>")
 
-        43: {
-            title: "B Boost I",
-            required() {
-                return hasUpgrade(this.layer, 31)
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
             },
-            description() {
-                let desc = "100x B"
-
-                return desc
+            desc() {
+                return "5x Infinites"
             },
-            cost: new Decimal(3),
-            branches: ["53"],
+            required: [141],
+            cost: {
+                t: new Decimal(0),
+                c: new Decimal(5),
+                i: new Decimal(0),
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
-        },
-        53: {
-            title: "B Boost II",
-            required() {
-                return hasUpgrade(this.layer, 43)
-            },
-            description() {
-                let desc = "1e3x B"
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
 
-                return desc
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+
+
+                }
+
+
+
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+
             },
-            cost: new Decimal(8),
-            branches: ["63"],
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
+        },
+        153: {
+            title: "Point Point",
+            branches: [142],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+
+                c = l.join(",<br>")
+
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
+            },
+            desc() {
+                return "5x Infinity Points"
+            },
+            required: [142],
+            cost: {
+                t: new Decimal(0),
+                c: new Decimal(0),
+                i: new Decimal(5),
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
-        },
-        63: {
-            title: "B Boost III",
-            required() {
-                return hasUpgrade(this.layer, 53)
-            },
-            description() {
-                let desc = "1e5x B"
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
 
-                return desc
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+
+
+                }
+
+
+
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+
             },
-            cost: new Decimal(30),
-            branches: ["73"],
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
+        },
+        154: {
+            title: "Infinity Challenge 3",
+            branches: [142],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+
+                c = l.join(",<br>")
+
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
+            },
+            desc() {
+                return "Unlock Infinity challenge 3"
+            },
+            required: [142],
+            cost: {
+                t: new Decimal(0),
+                c: new Decimal(0),
+                i: new Decimal(15),
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
-        },
-        73: {
-            title: "B Boost IV",
-            required() {
-                return hasUpgrade(this.layer, 63)
-            },
-            description() {
-                let desc = "1e10x B"
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
 
-                return desc
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+
+
+                }
+
+
+
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+
             },
-            cost: new Decimal(80),
-            branches: ["83"],
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
+        },
+        161: {
+            title: "Eon",
+            branches: [151],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+                
+                c = l.join(",<br>")
+                
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
+            },
+            desc() {
+                return "Infinity Time gain is multiplied by 16x"
+            },
+            required: [162],
+            cost: {
+                t: new Decimal(6),
+                c: new Decimal(0),
+                i: new Decimal(0),
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
+                        
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+                    
+                    
+                }
+                
+                
+                
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+                
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+                
+            },
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
         },
-        83: {
-            title: "B Boost V",
-            required() {
-                return hasUpgrade(this.layer, 73)
+        162: {
+            title: "Epoch",
+            branches: [151],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+                
+                c = l.join(",<br>")
+                
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
             },
-            description() {
-                let desc = "1e15x B"
-
-                return desc
+            desc() {
+                return "Infinity Time gain is multiplied by 15x"
             },
-            cost: new Decimal(300),
-            branches: [],
+            required: [163],
+            cost: {
+                t: new Decimal(2),
+                c: new Decimal(0),
+                i: new Decimal(0),
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
+                        
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+                    
+                    
+                }
+                
+                
+                
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+                
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+                
+            },
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
         },
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        44: {
-            title: "C Boost I",
-            required() {
-                return hasUpgrade(this.layer, 31)
+        163: {
+            title: "Year",
+            branches: [151,152,153,154],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+    
+                c = l.join(",<br>")
+    
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
             },
-            description() {
-                let desc = "1e6x C"
-
-                return desc
+            desc() {
+                return "Infinity Time gain is multiplied by 10x more when you have 1.79e308 points"
             },
-            cost: new Decimal(25),
-            branches: ["54"],
+            required: [151,152,153,154],
+            cost: {
+                t: new Decimal(1),
+                c: new Decimal(0),
+                i: new Decimal(0),
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
-        },
-        54: {
-            title: "C Boost II",
-            required() {
-                return hasUpgrade(this.layer, 44)
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
+    
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+    
+    
+                }
+    
+    
+    
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+    
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+    
             },
-            description() {
-                let desc = "1e9x C"
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
+        },
+        164: {
+            title: "Week",
+            branches: [154],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+    
+                c = l.join(",<br>")
+    
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
+            },
+            desc() {
+                return "Boost Infinity Time based on I reset time"
+            },
+            effectCap() {
+                let cap = 7
+                return cap
+            },
+            effect() {
+                let cap = this.effectCap()
+                let eff = player.I.resetTime/100 + 1
 
-                return desc
-            },
-            cost: new Decimal(100),
-            branches: ["64"],
-            canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
-        },
-        64: {
-            title: "C Boost III",
-            required() {
-                return hasUpgrade(this.layer, 54)
-            },
-            description() {
-                let desc = "1e12x C"
 
-                return desc
+                if (eff>=cap) {
+                    return cap
+                }
+                else {
+                    return eff
+                }
             },
-            cost: new Decimal(400),
-            branches: ["74"],
+            effectDisplay() {
+                if (this.effect() == (this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+            required: [151,152,153,154],
+            cost: {
+                t: new Decimal(10),
+                c: new Decimal(0),
+                i: new Decimal(0),
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
+    
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+    
+    
+                }
+    
+    
+    
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+    
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+    
+            },
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
         },
-        74: {
-            title: "D Boost I",
-            required() {
-                return hasUpgrade(this.layer, 64)
+        165: {
+            title: "Day",
+            branches: [154],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+    
+                c = l.join(",<br>")
+    
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
             },
-            description() {
-                let desc = "1e5x D"
-
-                return desc
+            desc() {
+                return "Decrease the Time Infinity cost scaling"
             },
-            cost: new Decimal(900),
-            branches: ["84"],
+            required: [164],
+            cost: {
+                t: new Decimal(5),
+                c: new Decimal(0),
+                i: new Decimal(0),
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
+    
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+    
+    
+                }
+    
+    
+    
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+    
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+    
+            },
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
         },
-        84: {
-            title: "D Boost II",
-            required() {
-                return hasUpgrade(this.layer, 74)
+        171: {
+            title: "Infinity Challenge 4",
+            branches: [161,162,163,164,165],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+    
+                c = l.join(",<br>")
+    
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
             },
-            description() {
-                let desc = "1e10x D"
-
-                return desc
+            desc() {
+                return "Unlock Infinity challenge 4"
             },
-            cost: new Decimal(1600),
-            branches: [],
+            required: [161,162,163,164,165],
+            cost: {
+                t: new Decimal(10),
+                c: new Decimal(0),
+                i: new Decimal(0),
+            },
             canAfford() {
-                return this.required() && player.C.points.gte(this.cost)
-            }
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
+    
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+    
+    
+                }
+    
+    
+    
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+    
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+    
+            },
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
         },
+        181: {
+            title: "Passive Infinity",
+            branches: [171],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+    
+                c = l.join(",<br>")
+    
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
+            },
+            desc() {
+                return "Generate 10% of your Infinties and Infinity Points"
+            },
+            required: [161,162,163,164,165],
+            cost: {
+                t: new Decimal(0),
+                c: new Decimal(20),
+                i: new Decimal(30),
+            },
+            canAfford() {
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
+    
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+    
+    
+                }
+    
+    
+    
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+    
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+    
+            },
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
+        },
+        191: {
+            title: "Infinity Challenge 5",
+            branches: [171],
+            fullDisplay() {
+                let c = ""
+                let l = []  
+                if (!this.cost.t.eq(0)) {
+                    l.push(this.cost.t+" Time")
+                }
+                if (!this.cost.c.eq(0)) {
+                    l.push(this.cost.c+" Compressed")
+                }
+                if (!this.cost.i.eq(0)) {
+                    l.push(this.cost.i+" Infinity")
+                }
+    
+                c = l.join(",<br>")
+    
+                if (!c) {
+                    c = "None"
+                }
+                return `<h3>`+this.title+`</h3>
+                <br>
+                <span>`+this.desc()+``+(this.effectDisplay ? "<br>Currently: "+this.effectDisplay() : "")+`
+                <br>
+                <br>
+                Cost: `+c+`
+                <br>`
+            },
+            desc() {
+                return "Unlock Infinity challenge 5"
+            },
+            required: [161,162,163,164,165],
+            cost: {
+                t: new Decimal(5),
+                c: new Decimal(15),
+                i: new Decimal(30),
+            },
+            canAfford() {
+                let u
+                
+                if (typeof this.required == "function") {
+                    u = this.required
+                }
+                else if (typeof this.required == "number") {
+                    u = () => {
+                        return hasUpgrade("I", this.required)
+                    }
+                }
+                else if (typeof this.required == "object") {
+                    u = () => {
+                        let x = 0
+                        for (i in this.required) {
+                            if (hasUpgrade("I", this.required[i])) {
+                                x++;
+                            }
+                        }
+    
+                        if (x == this.required.length) {
+                            return true
+                        }
+                        else {
+                            return false
+                        }
+                    }
+    
+    
+                }
+    
+    
+    
+                let c = {}
+                c.t = this.cost.t || new Decimal(0)
+                c.c = this.cost.c || new Decimal(0)
+                c.i = this.cost.i || new Decimal(0)
+    
+                if (player.I.enchanted.time.gte(c.t) && player.I.enchanted.compressed.gte(c.c) && player.I.enchanted.infinity.gte(c.i) && u()){
+                    return true
+                }
+                else {
+                    return false
+                }
+    
+            },
+            pay() {
+                if (!this.cost.t.eq(0)) {
+                    player.I.enchanted.time = player.I.enchanted.time.sub(this.cost.t)
+                }
+                if (!this.cost.c.eq(0)) {
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.sub(this.cost.c)
+                }
+                if (!this.cost.i.eq(0)) {
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.sub(this.cost.i)
+                }
+            },
+            unlocked() {return hasMilestone("I",2)},
+        },
+        
+        
     },
     milestones: {
         1: {
@@ -634,6 +2600,12 @@ addLayer("I", {
             unlocked() {return true},
             done() {return player.I.infinities.gte(25000)},
         },
+        3: {
+            requirementDescription: "2e7 Infinity Points",
+            effectDescription: "Entering Infinty Challenge 1 gives 1500x more Infinities",
+            unlocked() {return hasUpgrade("I", 131)},
+            done() {return player.I.points.gte(2e7)},
+        },
     },
     buyables: {
         11: {
@@ -641,12 +2613,17 @@ addLayer("I", {
             description: "2x Infinities",
             unlocked() {return hasUpgrade("I", 21)},
             cost(x) {
+                let c = new Decimal(1.5).pow(x)
                 if (x.eq(0)) {
-                    return new Decimal(0)
+                    c = new Decimal(0)
                 }
-                else {
-                    return new Decimal(1.5).pow(x)
+                if (x.gte(25)) {
+                    c = c.pow(1.7)
                 }
+
+                return c
+
+
             },
             display() {
                 return ""+this.description+"<br>Cost: " + format(this.cost()) + " Infinity Points " + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
@@ -670,12 +2647,18 @@ addLayer("I", {
             description: "3x Infinity Points",
             unlocked() {return hasUpgrade("I", 21) && hasMilestone("I", 2)},
             cost(x) {
+                let c = new Decimal(4).pow(x.add(x.sub(7).max(0))).add(1)
                 if (x.eq(0)) {
-                    return new Decimal(0)
+                    c = new Decimal(0)
                 }
-                else {
-                    return new Decimal(4).pow(x.add(x.sub(7).max(0))).add(1)
+                if (x.gte(7)) {
+                    c = c.pow(1.05).floor()
                 }
+                if (x.gte(10)) {
+                    c = c.pow(1.5).floor()
+                }
+
+                return c
             },
             display() {
                 return ""+this.description+"<br>Cost: " + format(this.cost()) + " Infinity Points " + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
@@ -691,11 +2674,32 @@ addLayer("I", {
             effect(x) {
                 let eff = new Decimal(3).pow(x)
 
+
                 return eff
             },
         },
     },
     clickables: {
+        9991: {
+            title: "Reset tree",
+            canClick() {return true},
+            onClick() {
+                player.I.enchanted.infinity = new Decimal(0)
+                player.I.enchanted.compressed = new Decimal(0)
+                player.I.enchanted.time = new Decimal(0)
+                player.I.totalenchanted.infinity = new Decimal(0)
+                player.I.totalenchanted.compressed = new Decimal(0)
+                player.I.totalenchanted.time = new Decimal(0)
+                player.I.infinitytime = 0
+                player.I.treefinities = new Decimal(0)
+                player.I.treepoints = new Decimal(0)
+                player.I.points = new Decimal(25)
+                player.I.infinities = new Decimal(25)
+                player.I.resetTime = 0
+                player.I.upgrades = [11,12,13,14,15,16,21,22,23,24,25,26]
+                doReset("I", true)
+            },
+        },
         11: {
             title: "Popups",
             canClick() {return true},
@@ -711,6 +2715,206 @@ addLayer("I", {
                 }
             },
             
+        },
+        21: {
+            title: "Enchanted Time",
+            canClick() {return this.requirement()},
+            onClick() {
+                if (this.requirement()) {
+                    player.I.totalenchanted.time = player.I.totalenchanted.time.add(1)
+                    player.I.enchanted.time = player.I.enchanted.time.add(1)
+                }
+            },
+            display() {
+                return "Get 1 Time Infinity<br>Requires: "+formatTime(this.cost())
+            },
+            cost() {
+                let e = new Decimal(7.5)
+
+                if (hasUpgrade("I", 165)) {e = e.div(1.75)}
+                let time = new Decimal(30)
+
+                time = time.times(new Decimal(e).pow(player.I.totalenchanted.time.div(5)))
+                
+
+                return time
+            },
+            requirement() {
+                let time = this.cost()
+
+
+
+                if (new Decimal(player.I.infinitytime).gte(time)) {
+                    return true
+                }
+                else {
+                    return false
+                }
+            },
+            style() {
+                if (this.canClick()) {
+                    x = {
+                        width: "175px",
+                        backgroundColor: "blue"
+                    }
+                }
+                else {
+                    x = {
+                        width: "175px",
+                    }
+                }
+                return x
+            }
+        },
+        22: {
+            title: "Enchanted Compressed",
+            canClick() {return this.requirement()},
+            onClick() {
+                if (this.requirement()) {
+                    player.I.totalenchanted.compressed = player.I.totalenchanted.compressed.add(1)
+                    player.I.enchanted.compressed = player.I.enchanted.compressed.add(1)
+                }
+            },
+            display() {
+                return "Get 1 Compressed Infinity<br>Requires: "+this.cost()+" Treefinities"
+            },
+            cost() {
+                let inf = player.I.totalenchanted.compressed.pow(1.2).ceil().add(player.I.totalenchanted.compressed.add(1))
+
+                if (inf.gte(100)) {
+                    inf = inf.times(inf.sub(98))
+                }
+                return inf
+            },
+            requirement() {
+                let inf = this.cost()
+
+                if (new Decimal(player.I.treefinities).gte(inf)) {
+                    return true
+                }
+                else {
+                    return false
+                }
+            },
+            style() {
+                if (this.canClick()) {
+                    x = {
+                        width: "175px",
+                        backgroundColor: "rgb(111,0,255)"
+                    }
+                }
+                else {
+                    x = {
+                        width: "175px",
+                    }
+                }
+                return x
+            }
+        },
+        23: {
+            title: "Enchanted Infinity",
+            canClick() {return this.requirement()},
+            onClick() {
+                if (this.requirement()) {
+                    player.I.totalenchanted.infinity = player.I.totalenchanted.infinity.add(1)
+                    player.I.enchanted.infinity = player.I.enchanted.infinity.add(1)
+                }
+            },
+            cost() {
+                let inf = player.I.totalenchanted.infinity.pow(2).add(player.I.totalenchanted.infinity.add(1))
+
+                if (player.I.totalenchanted.infinity.gte(37)) {
+                    inf = inf.pow(1.1).floor()
+                }
+
+                if (player.I.totalenchanted.infinity.eq(0)) {
+                    inf = new Decimal(1)
+                }
+                return inf
+            },
+            display() {
+                return "Get 1 Infinite Infinity<br>Requires: "+format(this.cost())+" Tree Points"
+            },
+            requirement() {
+                let inf = this.cost()
+
+
+                if (new Decimal(player.I.treepoints).gte(inf)) {
+                    return true
+                }
+                else {
+                    return false
+                }
+            },
+            style() {
+                if (this.canClick()) {
+                    x = {
+                        width: "175px",
+                        backgroundColor: "red"
+                    }
+                }
+                else {
+                    x = {
+                        width: "175px",
+                    }
+                }
+                return x
+            }
+        },
+        31: {
+            title() {
+                return "Unlock a new feature in "+this.currentfeature()
+            },
+            currentfeature() {
+                for (i in player.I.feature) {
+                    if (!player.I.feature[i]) {
+                        return i.toUpperCase()
+                    }
+                }
+                return "None"
+            },
+            canClick() {return this.requirement()},
+            onClick() {
+                if (this.requirement()) {
+                    player.I.feature[this.currentfeature().toLowerCase()] = true
+                }
+            },
+            display() {
+                if (this.currentfeature() == "A") {
+                    return "Requires 1.79e308 A"
+                }
+                if (this.currentfeature() == "B") {
+                    return "Requires 1e150 B and 300 Atoms"
+                }
+                if (this.currentfeature() == "C") {
+                    return "Requires 1e100 C and 1e50 BP"
+                }
+            },
+            requirement() {
+                if (this.currentfeature() == "A") {
+                    return player.A.points.gte(1.79e308)
+                }
+                if (this.currentfeature() == "B") {
+                    return player.B.points.gte(1e150) && player.A.atoms.gte(300)
+                }
+                if (this.currentfeature() == "C") {
+                    return player.C.points.gte(1e100) && player.B.power.gte(1e50)
+                }
+            },
+            style() {
+                if (this.canClick()) {
+                    x = {
+                        width: "175px",
+                        backgroundColor: tmp[this.currentfeature()].color
+                    }
+                }
+                else {
+                    x = {
+                        width: "175px",
+                    }
+                }
+                return x
+            }
         },
     },
     tabFormat: {
@@ -766,20 +2970,272 @@ addLayer("I", {
             content() {
                 let c = []
                 c.push("main-display")
+                if (player.I.enchanted) {
+                    c.push(["display-text",
+                        'You have <h2 style="color: blue; text-shadow: 0px 0px 10px black; display: inline;">' + format(player.I.enchanted.time, 2) + '</h2><span> Enchanted Time Infinities</span>'
+                    ])
+                    c.push("blank")
+                    c.push(["display-text", 
+                        'You have <h2 style="color: rgb(111, 0, 255); text-shadow: 0px 0px 10px black; display: inline;">' + format(player.I.enchanted.compressed, 2) + '</h2><span> Enchanted Compressed Infinities</span>'
+                    ])
+                    c.push("blank")
+                    c.push(["display-text",
+                        'You have <h2 style="color: red; text-shadow: 0px 0px 10px black; display: inline;">' + format(player.I.enchanted.infinity, 2) + '</h2><span> Enchanted Infinite Infinities</span>'
+                    ])
+                    c.push("blank")
+                }
                 c.push("prestige-button")
                 c.push("blank")
+                c.push(["display-text",
+                    "You have "+format(player.I.treefinities)+" Treefinites"
+                ]),
+                c.push(["display-text",
+                    "You have "+format(player.I.treepoints)+" Tree points"
+                ]),
+                c.push(["display-text",
+                    'You have ' + formatTime(player.I.infinitytime, 2) + '<span> Infinity Time</span>'
+                ])
+                c.push(["display-text",
+                    "You gain "+format(player.I.tfgain)+(player.I.tfgain.eq(1) ? " Treefinity" : " Treefinities")+" every reset"
+                    
+                ])
+                c.push(["display-text",
+                    "You gain "+format(player.I.tpgain)+(player.I.tpgain.eq(1) ? " Tree point" : " Tree points")+" every reset"
+                ])
+                c.push(["display-text",
+                    "You will gain "+(player.I.itmult != 1 ? formatTime(player.I.resetTime) + " * " + format(player.I.itmult) + " = " + formatTime(player.I.resetTime * player.I.itmult) : formatTime(player.I.resetTime))+" Infinity Time on reset"
+                ])
                 c.push("blank")
-                for (let i = 3; i <= tmp.I.upgrades.rows; i++) {
+                c.push(["clickables", [2]])
+                c.push("blank")
+                c.push("blank")
+                for (let i = 10; i <= tmp.I.upgrades.rows; i++) {
                     c.push(["upgrades", [i]])
                     c.push("blank")
                 }
                 c.push("blank")
+                c.push(["clickable", [9991]])
 
 
                 return c
             },
     
             unlocked() {return hasMilestone("I", 2)}
-        }
+        },
+        "Challenges": {
+            content: [
+                "main-display",
+                "prestige-button",
+                "blank",
+                "blank",
+                "challenges",
+                "blank",
+            ],
+    
+            unlocked() {return hasUpgrade("I", 131)}
+        },
+        "Feature": {
+            content: [
+                "main-display",
+                "prestige-button",
+                "blank",
+                "blank",
+                ["clickable",31],
+                "blank",
+            ],
+    
+            unlocked() {return hasUpgrade("I", 131)}
+        },
     },
+    challenges: {
+        11: {
+            name: "Infinite Challenge",
+            challengeDescription() { 
+                let x = "LP is ^0.01 but & boosts LP"
+                if (inChallenge("I", 11)) {
+                    x = "LP is ^0.01 but & boosts LP<br>Currently: "+format(this.inChallengeEffect())+"x"
+                }
+                else {
+                    x = "LP is ^0.01 but & boosts LP"
+                }
+                return x
+            },
+            goalDescription() {
+                return "Get 1e65 LP"
+            },
+            canComplete(){
+                return player.points.gte(1e65)
+            },
+            unlocked() { 
+                return (hasUpgrade("I", 131)) 
+            },
+            rewardEffect() {
+                return new Decimal(2)
+            },
+            inChallengeEffect() {
+                return player["&"].points.pow(6).add(1)
+            },
+            currencyDisplayName: "points",
+            completionLimit: 1,
+            rewardDescription() {
+                let x = "No longer reset & on infinity"
+                return x
+            },
+            onEnter() {
+                player.points = player.points
+            }
+        },
+        12: {
+            name: "Infinity Carry",
+            challengeDescription() { 
+                let x
+                if (inChallenge("I", 12)) {
+                    x = "A requirement is 1.79e308 and mult is 1 but Infinities boost A requirement and LP, you cant earn B<br>Currently: "+format(this.inChallengeEffect())+"x"
+                }
+                else {
+                    x = "A requirement is 1.79e308 and mult is 1 but Infinities boost A requirement and LP, you cant earn B"
+                }
+                return x
+            },
+            goalDescription() {
+                return "Get 1e245 LP"
+            },
+            canComplete(){
+                return player.points.gte(1e245)
+            },
+            unlocked() { 
+                return (hasUpgrade("I", 151)) 
+            },
+            rewardEffect() {
+                return new Decimal(2)
+            },
+            inChallengeEffect() {
+                return player.I.infinities.pow(11.53).add(1)
+            },
+            currencyDisplayName: "points",
+            completionLimit: 1,
+            rewardDescription() {
+                let x = "Eternal Infinities is tripled"
+                return x
+            },
+            onEnter() {
+                player.points = player.points
+            }
+        },
+        13: {
+            name: "Infinity Point Carry",
+            challengeDescription() { 
+                let x
+                if (inChallenge("I", 13)) {
+                    x = "LP gain is based of Infinity Points<br>Currently: "+format(this.inChallengeEffect())
+                }
+                else {
+                    x = "LP gain is based of Infinity Points"
+                }
+                return x
+            },
+            goalDescription() {
+                return "Get 1e20 GPS"
+            },
+            canComplete(){
+                return player.G.gps.gte(1e20)
+            },
+            unlocked() { 
+                return (hasUpgrade("I", 154)) 
+            },
+            rewardEffect() {
+                return new Decimal(2)
+            },
+            inChallengeEffect() {
+                return player.I.points.pow(2)
+            },
+            currencyDisplayName: "points",
+            completionLimit: 1,
+            rewardDescription() {
+                let x = "Eternal Points is tripled"
+                return x
+            },
+            onEnter() {
+                player.points = player.points
+            }
+        },
+        14: {
+            name: "Infinity Wait",
+            challengeDescription() { 
+                let x
+                if (inChallenge("I", 14)) {
+                    x = "LP gain is ^0.5, Game speed is divided based on LP<br>Currently: /"+format(this.inChallengeEffect())
+                }
+                else {
+                    x = "LP gain is ^0.5, Game speed is divided based on LP"
+                }
+                return x
+            },
+            goalDescription() {
+                return "Get 1.79e308 LP"
+            },
+            canComplete(){
+                return player.points.gte(1.79e308)
+            },
+            unlocked() { 
+                return (hasUpgrade("I", 171)) 
+            },
+            rewardEffect() {
+                return new Decimal(player["%"].points).pow(0.1)
+            },
+            inChallengeEffect() {
+                return player.points.add(1).log(10).add(1)
+            },
+            currencyDisplayName: "points",
+            completionLimit: 1,
+            rewardDescription() {
+                let x = "% boosts TP and TF<br>Currently: "+format(this.rewardEffect())+"x"
+                return x
+            },
+            onEnter() {
+                player.points = player.points
+            }
+        },
+        15: {
+            name: "Infinity Challenge Omega",
+            challengeDescription() { 
+                let x
+                if (inChallenge("I", 14)) {
+                    x = "Every Infinity challenge but Infinity Points and Infinities lower the A and B requirement. There is special content and Hydrogen exponents to LP are applied."
+                }
+                else {
+                    x = "Every Infinity challenge but Infinity Points and Infinities lower the A and B requirement. There is special content and Hydrogen exponents to LP are applied."
+                }
+                return x
+            },
+            goalDescription() {
+                return "Get 1.79e308 LP"
+            },
+            countsAs: [11,12,13,14],
+            canComplete(){
+                return player.points.gte(1.79e308)
+            },
+            unlocked() { 
+                return (hasUpgrade("I", 171)) 
+            },
+            infinitypoint() {
+                return new Decimal(player.I.totalenchanted.infinity)
+            },
+            infinity() {
+                return new Decimal(player.I.totalenchanted.compressed).pow(3)
+            },
+            inChallengeEffect() {
+                return player.I.points.times(player.I.infinities).pow(10)
+            },
+            currencyDisplayName: "points",
+            completionLimit: 1,
+            rewardDescription() {
+                let x = "Unlock Infinity Features, Compressed and Infinity Infinities boost Infinities and Infinity points<br>Currently: "+format(this.infinitypoint())+"x for Infinity Points, "+format(this.infinity())+"x for Infinities"
+                return x
+            },
+            onEnter() {
+                player.points = player.points
+            }
+        },
+    }
 })

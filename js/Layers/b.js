@@ -6,13 +6,29 @@ addLayer("B", {
         unlocked: true,
 		points: new Decimal(0),
         shown: false,
+
+        power: new Decimal(0),
+        bpsoftcap: new Decimal(1),
+        br: new Decimal(0),
     }},
+    update(diff) {
+        player.B.br = getBuyableAmount("B", 36)
+
+        let softcap = new Decimal(1)
+        if (player.B.power.gte(1e40)) softcap = player.B.power.div(1e40).pow(new Decimal(1).sub(new Decimal(1).div(player.B.power.log(10))))
+        player.B.bpsoftcap = softcap
+
+
+        let p = new Decimal(0)
+        p = buyableEffect("B", 31).times(buyableEffect("B", 32)).times(buyableEffect("B", 33)).times(buyableEffect("B", 34)).times(buyableEffect("B", 35)).div(player.B.bpsoftcap)
+        player.B.power = player.B.power.add(p.times(diff))
+    },
     autoUpgrade() {
         return hasUpgrade("&", 12) && !(inChallenge("C", 14) || inChallenge("G", 15))
     },
     reachedinf() {
-        if (player[this.layer].points.gte(new Decimal(2).pow(1024))) {
-            player[this.layer].points = new Decimal(new Decimal(2).pow(1024))
+        if (player[this.layer].points.gte(1.79e308)) {
+            player[this.layer].points = new Decimal(1.79e308)
             player[this.layer].reachInf = true
         }
         else {
@@ -26,6 +42,11 @@ addLayer("B", {
 
         if (hasMilestone("B", 3)) req = req.div(2)
         if (hasUpgrade("C", 31)) req = req.div(100)
+        if (inChallenge("I", 12)) req = new Decimal("1e1000")
+        if (inChallenge("I", 15)) req = req.div(inChallengeEffect("I", 15))
+        if (hasUpgrade("A", 9981)) req = req.div(upgradeEffect("A", 9981))
+        if (inChallenge("I", 15) && inChallenge("G", 15)) req = new Decimal(1.5e5)
+        
         return req
     }, // Can be a function that takes requirement increases into account
     resource: "B", // Name of prestige currency
@@ -39,15 +60,24 @@ addLayer("B", {
     },
     doReset(reset) {
         if (layers[reset].row <= this.row) return 
-
+        let b = {11:new Decimal(0), 12:new Decimal(0)}
         let keep = ["shown"]
 
-        if (hasUpgrade("&", 73)) keep.push("buyables")
-        
-
-            
+        if (hasUpgrade("&", 73)) {
+            b[11] = getBuyableAmount("B", 11)
+            b[12] = getBuyableAmount("B", 12)
+        }
+    
 
         layerDataReset(this.layer, keep)
+        setBuyableAmount("B", 11, b[11])
+        setBuyableAmount("B", 12, b[12])
+    },
+    tooltip() {
+        let x =  format(player.B.points)+" B"
+        if (player.I.feature.b) x += "<br>"+format(player.B.power)+" BP"
+
+        return x
     },
     passiveGeneration() {
         function cangenerate() {
@@ -119,18 +149,17 @@ addLayer("B", {
         if (hasUpgrade("I", 11)) mult = mult.times(10)
         if (hasUpgrade("I", 13)) mult = mult.times(upgradeEffect("I", 13))
         if (hasUpgrade("I", 23)) mult = mult.times(1e15)
+        if (hasUpgrade("I", 121)) mult = mult.times(upgradeEffect("I", 121))
+        if (hasUpgrade("I", 122)) mult = mult.times(upgradeEffect("I", 122))
+        if (player.I.feature.a) mult = mult.times(tmp.A.atomeff)
+        
 
-        if (hasUpgrade("I", 43)) mult = mult.times(100)
-	    if (hasUpgrade("I", 53)) mult = mult.times(1e3)
-	    if (hasUpgrade("I", 63)) mult = mult.times(1e5)
-	    if (hasUpgrade("I", 73)) mult = mult.times(1e10)
-	    if (hasUpgrade("I", 83)) mult = mult.times(1e15)
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
         let exp = new Decimal(1)
         if (inChallenge("C", 15) || inChallenge("G", 15)) exp = new Decimal(0.25)
-        if (layerF.isTrading("BarginTeam")) exp = exp.add(layerF.effect("BarginTeam"))
+        if (layerF.isTrading("BarginTeam")) exp = exp.add(layerF.effect("BarginTeam").min(0.15))
         
         return exp
     },
@@ -166,11 +195,14 @@ addLayer("B", {
     hotkeys: [
         {key: "b", description: "b: Reset for B", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
+    gameview() {
+        return 0
+    },
     layerShown(){
         if (hasUpgrade("A", 26)) {
             player[this.layer].shown = true
         }
-        return player[this.layer].shown
+        return player[this.layer].shown && player.gameview.includes(this.gameview())
     },
     upgrades: {
         11: {
@@ -432,16 +464,23 @@ addLayer("B", {
 
                 return limit.floor()
             },
+            purchaseGain() {
+                let x
+
+                x = new Decimal(1).add(tmp.B.buyperbuybp)
+
+                return x
+            },
             unlocked() {return hasUpgrade("B", 16)},
             cost(x) {
-                return x.pow(2)
+                return x.div(this.purchaseGain()).pow(2)
             },
             display() {
                 if (this.purchaseLimit()) {
-                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " B" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "/"+format(this.purchaseLimit())+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x" 
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " B" + "<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "/"+format(this.purchaseLimit())+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x" 
                 }
                 else {
-                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " B" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " B" + "<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
                 }
             },
             canAfford() {
@@ -452,13 +491,20 @@ addLayer("B", {
                     if (!hasUpgrade("&", 72)) {
                         player[this.layer].points = player[this.layer].points.sub(this.cost())
                     }
-                    setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+                    let gain = this.purchaseGain()
+                    if (getBuyableAmount(this.layer, this.id).add(gain).gte(this.purchaseLimit())) {
+                        setBuyableAmount(this.layer, this.id, this.purchaseLimit())
+                    }
+                    else {
+                        setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(gain))
+                    }
                 }
             },
             effect(x) {
                 let eff = x.add(1)
                 if (hasUpgrade("B", 25)) eff = eff.pow(2)
                 eff = eff.times(new Decimal(player["%"] ? new Decimal(player["%"].effect.b).add(1) : 1).pow(x.min(500)))
+                eff = eff.times(tmp.B.bpmult)
                 return eff
             },
         },
@@ -472,9 +518,16 @@ addLayer("B", {
 
                 return limit.floor()
             },
+            purchaseGain() {
+                let x
+
+                x = new Decimal(1).times(tmp.B.buyperbuybp)
+
+                return x
+            },
             unlocked() {return hasUpgrade("B", 31)},
             cost(x) {
-                return new Decimal(50).pow(x)
+                return new Decimal(50).pow(x.div(this.purchaseGain()))
             },
             display() {
                 if (this.purchaseLimit) {
@@ -492,12 +545,21 @@ addLayer("B", {
                     if (!hasUpgrade("&", 72)) {
                         player[this.layer].points = player[this.layer].points.sub(this.cost())
                     }
-                    setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+
+
+                    let gain = this.purchaseGain()
+                    if (getBuyableAmount(this.layer, this.id).add(gain).gte(this.purchaseLimit())) {
+                        setBuyableAmount(this.layer, this.id, this.purchaseLimit())
+                    }
+                    else {
+                        setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(gain))
+                    }
                 }
             },
             effect(x) {
                 let eff = new Decimal(2).times(x.add(1))
                 eff = eff.times(new Decimal(player["%"] ? new Decimal(player["%"].effect.b).add(1) : 1).pow(x.min(500)))
+                eff = eff.times(tmp.B.bpmult)
                 return eff
             },
         },
@@ -537,6 +599,263 @@ addLayer("B", {
                 return eff
             },
         },
+        31: {
+            title: "Buyable 1",
+            description() {return "Base generation"},
+            purchaseLimit() {
+                let limit = new Decimal(100)
+
+                limit = limit.times(new Decimal(2).pow(player.B.br))
+
+
+                return limit.floor()
+            },
+            unlocked() {return player.I.feature.b},
+            cost(x) {
+                return new Decimal(2).pow(x).sub(1)
+            },
+            display() {
+                if (this.purchaseLimit) {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " BP" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "/"+this.purchaseLimit()+"<br>Effect: +"+format(buyableEffect(this.layer, this.id))
+                }
+                else {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " BP" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))
+                }
+            },
+            canAfford() {
+                return player.B.power.gte(this.cost())
+            },
+            buy() {
+                player.B.power = player.B.power.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+            },
+            effect(x) {
+                let eff = (x)
+
+                eff = eff.times(new Decimal(2).pow(player.B.br))
+
+                return eff
+            },
+            style() {
+                return {
+                    "height": "125px",
+                    "width": "225px",
+                }
+            }
+        },
+        32: {
+            title: "Buyable 2",
+            description() {return "Gain multiplier"},
+            purchaseLimit() {
+                let limit = new Decimal(20)
+                limit = limit.times(new Decimal(2).pow(player.B.br))
+
+
+                return limit.floor()
+            },
+            unlocked() {return player.I.feature.b},
+            cost(x) {
+                return new Decimal(2).pow(x).times(10)
+            },
+            display() {
+                if (this.purchaseLimit) {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " BP" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "/"+this.purchaseLimit()+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+                else {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " BP" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+            },
+            canAfford() {
+                return player.B.power.gte(this.cost())
+            },
+            buy() {
+                player.B.power = player.B.power.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+            },
+            effect(x) {
+                let eff = new Decimal(1.5).pow(x)
+
+                return eff
+            },
+            style() {
+                return {
+                    "height": "125px",
+                    "width": "225px",
+                }
+            }
+        },
+        33: {
+            title: "Buyable 3",
+            description() {return "Gain multiplier"},
+            purchaseLimit() {
+                let limit = new Decimal(30)
+                limit = limit.times(new Decimal(2).pow(player.B.br))
+
+
+                return limit.floor()
+            },
+            unlocked() {return player.I.feature.b},
+            cost(x) {
+                return new Decimal(2).pow(x).times(100)
+            },
+            display() {
+                if (this.purchaseLimit) {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " BP" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "/"+this.purchaseLimit()+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+                else {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " BP" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+            },
+            canAfford() {
+                return player.B.power.gte(this.cost())
+            },
+            buy() {
+                player.B.power = player.B.power.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+            },
+            effect(x) {
+                let eff = new Decimal(1.25).pow(x)
+
+                return eff
+            },
+            style() {
+                return {
+                    "height": "125px",
+                    "width": "225px",
+                }
+            }
+        },
+        34: {
+            title: "Buyable 4",
+            description() {return "Gain multiplier"},
+            purchaseLimit() {
+                let limit = new Decimal(40)
+                limit = limit.times(new Decimal(2).pow(player.B.br))
+
+
+                return limit.floor()
+            },
+            unlocked() {return player.I.feature.b},
+            cost(x) {
+                return new Decimal(2).pow(x).times(1000)
+            },
+            display() {
+                if (this.purchaseLimit) {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " BP" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "/"+this.purchaseLimit()+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+                else {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " BP" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+            },
+            canAfford() {
+                return player.B.power.gte(this.cost())
+            },
+            buy() {
+                player.B.power = player.B.power.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+            },
+            effect(x) {
+                let eff = new Decimal(1.125).pow(x)
+
+                return eff
+            },
+            style() {
+                return {
+                    "height": "125px",
+                    "width": "225px",
+                }
+            }
+        },
+        35: {
+            title: "Buyable 5",
+            description() {return "Gain multiplier"},
+            purchaseLimit() {
+                let limit = new Decimal(50)
+                limit = limit.times(new Decimal(2).pow(player.B.br))
+
+
+                return limit.floor()
+            },
+            unlocked() {return player.I.feature.b},
+            cost(x) {
+                return new Decimal(2).pow(x).times(10000)
+            },
+            display() {
+                if (this.purchaseLimit) {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " BP" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "/"+this.purchaseLimit()+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+                else {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " BP" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+            },
+            canAfford() {
+                return player.B.power.gte(this.cost())
+            },
+            buy() {
+                player.B.power = player.B.power.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+            },
+            effect(x) {
+                let eff = new Decimal(1.0625).pow(x)
+
+                return eff
+            },
+            style() {
+                return {
+                    "height": "125px",
+                    "width": "225px",
+                }
+            }
+        },
+        36: {
+            title: "Buyable Reset",
+            description() {return "Reset buyables but 2x boost to base and caps"},
+            purchaseLimit() {
+                let limit = new Decimal(5)
+
+
+                return limit.floor()
+            },
+            unlocked() {return player.I.feature.b},
+            cost(x) {
+                let c = new Decimal(1e9).pow(new Decimal(2).pow(x))
+
+                if (x.gte(3)) c = c.div(1e22)
+
+                return c
+            },
+            display() {
+                if (this.purchaseLimit) {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " BP" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "/"+this.purchaseLimit()+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+                else {
+                    return ""+this.description()+"<br>Cost: " + format(this.cost()) + " BP" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"x"
+                }
+            },
+            canAfford() {
+                return player.B.power.gte(this.cost())
+            },
+            buy() {
+                player.B.power = player.B.power.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+                player.B.buyables[31] = new Decimal(0)
+                player.B.buyables[32] = new Decimal(0)
+                player.B.buyables[33] = new Decimal(0)
+                player.B.buyables[34] = new Decimal(0)
+                player.B.buyables[35] = new Decimal(0)
+                player.B.power = new Decimal(0)
+                player.B.br = player.B.br.add(1)
+            },
+            effect(x) {
+                return new Decimal(2).pow(x)
+            },
+            style() {
+                return {
+                    "height": "125px",
+                    "width": "225px",
+                }
+            }
+        },
     },
     clickables: {
         11: {
@@ -574,6 +893,10 @@ addLayer("B", {
             },
             
         },
+
+        21: {
+
+        }
     },
     milestones: {
         1: {
@@ -625,6 +948,21 @@ addLayer("B", {
             done() {return player.B.points.gte(2.7e7) && getBuyableAmount("B", 11).gte(125) && getBuyableAmount("B", 12).gte(5)},
         },
     },
+
+    buyperbuybp() {
+        let x = new Decimal(1)
+
+        x = player.B.power.add(1).log(10).pow(5)
+
+        return x
+    },
+    bpmult() {
+        let x = new Decimal(1)
+
+        x = player.B.power.add(1).log(2).pow(4).add(1)
+
+        return x
+    },
     tabFormat: {
         "Main": {
             content: [
@@ -643,7 +981,7 @@ addLayer("B", {
                 "prestige-button",
                 "blank",
                 ["clickable", [11]],
-                "buyables",
+                ["buyables",[1]],
                 "blank",
             ],
     
@@ -660,6 +998,33 @@ addLayer("B", {
             ],
     
             unlocked() {return hasAchievement("Ach", 21)}
+        },
+        "Power": {
+            content: [
+                "main-display",
+                "prestige-button",
+                "blank",
+                ["display-text", function() { 
+                    return 'You have <h2 style="color: orange; text-shadow: 0px 0px 10px orange; display: inline;">' + format(player.B.power, 2) + '</h2><span> Buyable Power</span><br>You are getting <h2 style="color: orange; text-shadow: 0px 0px 10px orange; display: inline;">' + format(buyableEffect("B", 31).times(buyableEffect("B", 32)).times(buyableEffect("B", 33)).times(buyableEffect("B", 34)).times(buyableEffect("B", 35)).div(player.B.bpsoftcap), 2) + '</h2><span> Buyable Power per second '+(player.B.bpsoftcap.gt(1) ? "/"+format(player.B.bpsoftcap)+" softcap" : "")+'</span><br><br>Your BP is boosting: <br>';
+                }],
+                ["display-text", function() { 
+                    return 'Buyable effect by <h2 style="color: orange; text-shadow: 0px 0px 10px orange; display: inline;">' + format(tmp.B.bpmult, 2) + 'x</h2>'
+                }],
+                ["display-text", function() { 
+                    return 'Buyable bought on purchase by <h2 style="color: orange; text-shadow: 0px 0px 10px orange; display: inline;">+' + format(tmp.B.buyperbuybp, 2) + '</h2>'
+                }],
+                
+                "blank",
+                ["buyable", 31],
+                ["buyable", 32],
+                ["buyable", 33],
+                ["buyable", 34],
+                ["buyable", 35],
+                ["buyable", 36],
+                "blank",
+            ],
+    
+            unlocked() {return player.I.feature.b}
         },
     },
     

@@ -35,11 +35,13 @@ addLayer("D", {
         if (hasUpgrade("I", 11)) mult = mult.times(10)
         if (hasUpgrade("I", 13)) mult = mult.times(upgradeEffect("I", 13))
         if (hasUpgrade("I", 23)) mult = mult.times(1e15)
+        if (hasUpgrade("I", 121)) mult = mult.times(upgradeEffect("I", 121))
+        if (player.I.feature.a) mult = mult.times(tmp.A.atomeff)
         return mult
     },
     reachedinf() {
-        if (player[this.layer].points.gte(new Decimal(2).pow(1024))) {
-            player[this.layer].points = new Decimal(new Decimal(2).pow(1024))
+        if (player[this.layer].points.gte(1.79e308)) {
+            player[this.layer].points = new Decimal(1.79e308)
             player[this.layer].reachInf = true
         }
         else {
@@ -53,9 +55,6 @@ addLayer("D", {
         if (hasUpgrade("D", 56)) mult = mult.times(5)
 
         if (hasUpgrade("D", 15) && player.D.mode == "Dusk" && !player.offTime) mult = mult.pow(0.5)
-        if (inChallenge("G", 21)) mult = new Decimal(1)
-        if (hasUpgrade("I", 74)) mult = mult.times(1e5)
-        if (hasUpgrade("I", 84)) mult = mult.times(1e10)
         //mult = mult.times(layerEffect("E"))
         return mult
     },
@@ -88,11 +87,14 @@ addLayer("D", {
     hotkeys: [
         {key: "d", description: "D: Reset for D", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
+    gameview() {
+        return 0
+    },
     layerShown(){
         if (player.C.points.gte(500) && hasChallenge("C", 15)) {
             player[this.layer].shown = true
         }
-        return player[this.layer].shown
+        return player[this.layer].shown && player.gameview.includes(this.gameview())
     }, 
     cap() {
         let cap = new Decimal(100000)
@@ -480,6 +482,32 @@ addLayer("D", {
             cost: new Decimal(1000),
             unlocked() {return hasUpgrade("D", 55) || hasAchievement("Ach", 74)},
         },
+        9991: {
+            title() {
+                if (player.D.mode == "Dawn") {
+                    return "Dawnfinity"
+                }
+                else if (player.D.mode == "Dusk") {
+                    return "Duskternity"
+                }
+                else {
+                    return "Uhh... idk?"
+                }
+            },
+            description() {
+                if (player.D.mode == "Dawn") {
+                    return "Game speed -> 1 but LP gain -> 0"
+                }
+                else if (player.D.mode == "Dusk") {
+                    return "LP gain ^25"
+                }
+                else {
+                    return "Nothing, Switch to Dawn or Dusk for an effect!"
+                }
+            },
+            cost: new Decimal(1e36),
+            unlocked() {return inChallenge("I", 15)},
+        },
 
 
     },
@@ -705,7 +733,7 @@ addLayer("D", {
                 "prestige-button",
                 "blank",
                 ["upgrades",[1]],
-                ["upgrades", () => {if (player.D.total.gte(1) || hasAchievement("Ach", 74)) {return [2,3,4,5]} else {return []}}],
+                ["upgrades", () => {if (player.D.total.gte(1) || hasAchievement("Ach", 74)) {return [2,3,4,5, 999]} else {return []}}],
                 "blank",
             ],
     

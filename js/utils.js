@@ -293,7 +293,10 @@ function addTime(diff, layer, truetime) {
 
 	//I am not that good to perfectly fix that leak. ~ DB Aarex
 	if (time + 0 !== time) {
-		console.log("Memory leak detected. Trying to fix...")
+		console.log("Memory leak detected. Trying to fix...", time)
+		if (!time) {
+			time = Infinity
+		}
 		time = toNumber(time)
 		if (isNaN(time) || time == 0 || time == Infinity) {
 			console.log("Couldn't fix! Resetting...")
@@ -330,7 +333,7 @@ document.onkeydown = function (e) {
 	if (ctrlDown && hotkeys[key]) e.preventDefault()
 	if (hotkeys[key]) {
 		let k = hotkeys[key]
-		if (player[k.layer].unlocked && tmp[k.layer].hotkeys[k.id].unlocked)
+		if (player[k.layer].unlocked && tmp[k.layer].hotkeys[k.id].unlocked && !inChallenge("C", 16))
 			k.onPress()
 	}
 }

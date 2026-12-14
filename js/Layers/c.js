@@ -5,6 +5,7 @@ addLayer("C", {
     startData() { return {
         unlocked: true,
 		points: new Decimal(0),
+        fastestc16completion: 1e10,
     }},
     color: "rgb(255, 255, 0)",
     requires() {
@@ -16,8 +17,8 @@ addLayer("C", {
         return req
     },
     reachedinf() {
-        if (player[this.layer].points.gte(new Decimal(2).pow(1024))) {
-            player[this.layer].points = new Decimal(new Decimal(2).pow(1024))
+        if (player[this.layer].points.gte(1.79e308)) {
+            player[this.layer].points = new Decimal(1.79e308)
             player[this.layer].reachInf = true
         }
         else {
@@ -52,10 +53,10 @@ addLayer("C", {
         if (hasUpgrade("I", 11)) mult = mult.times(10)
         if (hasUpgrade("I", 13)) mult = mult.times(upgradeEffect("I", 13))
         if (hasUpgrade("I", 23)) mult = mult.times(1e15)
+        if (hasUpgrade("I", 121)) mult = mult.times(upgradeEffect("I", 121))
+        if (player.I.feature.a) mult = mult.times(tmp.A.atomeff)
 
-        if (hasUpgrade("I", 44)) mult = mult.times(1e6)
-        if (hasUpgrade("I", 54)) mult = mult.times(1e9)
-        if (hasUpgrade("I", 64)) mult = mult.times(1e12)
+
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
@@ -91,11 +92,15 @@ addLayer("C", {
     hotkeys: [
         {key: "c", description: "C: Reset for C", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
+    gameview() {
+        return 0
+    },
     layerShown(){
         if (player.B.points.gte(5e8)) {
             player[this.layer].shown = true
         }
-        return player[this.layer].shown
+
+        return player[this.layer].shown && (player.gameview.includes(this.gameview()) || (inChallenge("C", 16) && player["("].num == 12))
     }, 
     effect() {
         let p = new Decimal(10)
@@ -447,6 +452,62 @@ addLayer("C", {
                 player.A.upgrades = []
                 player.B.upgrades = []
             }
+        },
+        16: {
+            name: "C?",
+            challengeDescription() { 
+                x = "Complete C layer but... "
+                if (player["("].num == 12 || hasChallenge(this.layer, this.id)) {
+                    x = "Complete ( layer"
+                }
+                else {
+                    x = "Complete C layer but... "
+                }
+                return x
+            },
+            goalDescription() {
+                if (player["("].num == 12) {
+                    return "Find )"
+                }
+                return "Enter to find out!"
+            },
+            canComplete(){
+                return player["("].num == 12
+            },
+            unlocked() { 
+                return (player.I.feature.c) 
+            },
+            inChallengeEffect() {
+                return false
+            },
+            currencyDisplayName: "points",
+            completionLimit: 1,
+            rewardDescription() {
+                let x = "Beat this challenge to find out!"
+                if (hasChallenge(this.layer, this.id)) {
+                    x = "They are now layers but not now, I will do this later.<br>Fastest time: "+formatTime(player.C.fastestc16completion)
+                }
+
+                return x
+            },
+            onEnter() {
+                player.gameview = [1]
+                player["("].inventory = []
+                layerDataReset("(")
+
+                for (i in tmp["("].clickables) {
+                    if (tmp["("].clickables[i].item) {
+                        layers["("].clickables[i].collected = false
+                    }
+                }
+            },
+            onExit() {
+                player.gameview = [0]
+
+                if (player["("].num == 12) {
+                    player.C.fastestc16completion = player["("].resetTime
+                }
+            },
         }
     },
     /*buyables: {

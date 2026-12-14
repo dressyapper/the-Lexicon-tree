@@ -615,7 +615,7 @@ addLayer("Ach", {
                 return player.G.generators["&"].level.gte(1)
             },
             tooltip() {
-                let desc = "Get the "
+                let desc = "Get the Ampersand generator"
                 if (hasAchievement(this.layer, this.id)) {
                     let effectdesc = "The Daytime improvements requirement is now only D along with their upgrades showing."
                     return desc+"<br>Reward: "+effectdesc
@@ -709,7 +709,7 @@ addLayer("Ach", {
                 return player["&"].upgrades.length >= 17
             },
             tooltip() {
-                let desc = "Get 17 & upgrades"
+                let desc = "Get 17 & upgrades (hint: do about everything before infinity)"
                 return desc
             },
         },
@@ -720,6 +720,26 @@ addLayer("Ach", {
             },
             tooltip() {
                 return "Get 20 I upgrades"
+            },
+        },
+        91: {
+            name: "Beyond Ampeternity",
+            done() {
+                return player["&"].points.gte("1e1000")
+            },
+            tooltip() {
+                let desc = "Get 1e1000 &"
+                return desc
+            },
+        },
+        92: {
+            name: "Its almost like some sort of Infinity Dimension...",
+            done() {
+                return hasChallenge("I", 11)
+            },
+            tooltip() {
+                let desc = "Complete Infinity Challenge 1"
+                return desc
             },
         },
         

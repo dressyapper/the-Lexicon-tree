@@ -125,8 +125,8 @@ addLayer("F", {
         player.F.maxCompanies = c
     },
     reachedinf() {
-        if (player[this.layer].product.gte(new Decimal(2).pow(1024))) {
-            player[this.layer].product = new Decimal(new Decimal(2).pow(1024))
+        if (player[this.layer].points.gte(1.79e308)) {
+            player[this.layer].points = new Decimal(1.79e308)
             player[this.layer].reachInf = true
         }
         else {
@@ -165,6 +165,8 @@ addLayer("F", {
         if (hasUpgrade("I", 13)) {gen = gen.times(upgradeEffect("I", 13))}
         if (hasUpgrade("I", 14)) {gen = gen.times(25)}
         if (hasUpgrade("I", 23)) {gen = gen.times(1e15)}
+        if (hasUpgrade("I", 122)) {gen = gen.times(upgradeEffect("I", 122))}
+        if (player.I.feature.a) gen = gen.times(tmp.A.atomeff)
         player.F.generation = gen
     },
     gainMult() { // Calculate the exponent on main currency from bonuses
@@ -172,6 +174,7 @@ addLayer("F", {
     },
     getResetGain() {
         let req = new Decimal(1)
+        
         return req
     },
     getNextAt() {
@@ -201,26 +204,29 @@ addLayer("F", {
     },
     onPrestige() {
         if (hasUpgrade("&", 91)) return
-        let upg = player.F.upgrades
-        player.F.energydrink = new Decimal(0)
-        player.F.product = new Decimal(0)
-        player.F.enabledrobots = true
+        else {
+            let upg = player.F.upgrades
+            player.F.energydrink = new Decimal(0)
+            player.F.product = new Decimal(0)
+            player.F.enabledrobots = true
 
-        let factoryupg = []
-        if (hasUpgrade("F", 51)) {
-            factoryupg.push('51')
-        }
-        if (hasUpgrade("F", 52)) {
-            factoryupg.push('52')
-        }
-        if (hasUpgrade("F", 53)) {
-            factoryupg.push('53');
-        }
-        if (hasUpgrade("F", 54)) {
-            factoryupg.push('54')
+            let factoryupg = []
+            if (hasUpgrade("F", 51)) {
+                factoryupg.push('51')
+            }
+            if (hasUpgrade("F", 52)) {
+                factoryupg.push('52')
+            }
+            if (hasUpgrade("F", 53)) {
+                factoryupg.push('53');
+            }
+            if (hasUpgrade("F", 54)) {
+                factoryupg.push('54')
+            }
+
+            player.F.upgrades = factoryupg
         }
 
-        player.F.upgrades = factoryupg
 
         
         
@@ -244,15 +250,6 @@ addLayer("F", {
 
         let keep = ["productname"]
         let upg = player.F.upgrades
-        let factories = player.F.points
-        if (!hasUpgrade("&", 91)) {
-            let upgs = []
-
-            if (hasUpgrade("F", 51) && layers[reset].row != this.row) {upgs.push(51)}
-            if (hasUpgrade("F", 52) && layers[reset].row != this.row) {upgs.push(52)}
-            if (hasUpgrade("F", 53) && layers[reset].row != this.row) {upgs.push(53)}
-            if (hasUpgrade("F", 54) && layers[reset].row != this.row) {upgs.push(54)}
-        }
         let upgs = []
 
         if (hasUpgrade("F", 51) && layers[reset].row != this.row) {upgs.push(51)}
@@ -261,21 +258,13 @@ addLayer("F", {
         if (hasUpgrade("F", 54) && layers[reset].row != this.row) {upgs.push(54)}
 
         if (layers[reset].row != this.row) {upgs = []}
-        if (layers[reset].row == this.row) {
-            if (!hasUpgrade("&", 91)) {
-                layerDataReset(this.layer, keep)
-            }
-        }
-        else {
-            layerDataReset(this.layer, keep)
-        }
 
-        if (!hasUpgrade("&", 91)) {
-            player.F.upgrades = upgs
-        }
+        layerDataReset(this.layer, keep)
 
-
-        
+        player.F.upgrades = upgs
+    },
+    skiplower() {
+        return hasUpgrade("&", 91)
     },
     /*prestigeButtonText() {
         try {
@@ -326,11 +315,14 @@ addLayer("F", {
         }
         return x
     },
+    gameview() {
+        return 0
+    },
     layerShown(){
         if (hasUpgrade("E", 36)) {
             player[this.layer].shown = true
         }
-        return player[this.layer].shown
+        return player[this.layer].shown && player.gameview.includes(this.gameview())
     },
     tooltip() {
         return player.F.points+" F<br>"+format(player.F.product)+" "+player.F.productname
@@ -997,7 +989,7 @@ addLayer("F", {
             title() {return "Reroll"},
             canClick() {return true},
             onClick() {
-                player.currentTrading = []
+                player.F.currentTrading = []
                 layerF.reroll()
             },
             display() {
@@ -1289,10 +1281,10 @@ let layerF = {
         BarginTeam: {
             pay: new Decimal(1e11),
             effect() {
-                return player.points.add(1).log("1e1500")
+                return player.points.add(1).log("1e1500").min(0.15)
             },
             description() {
-                return "BarginTeam gives you their B supercharger which powers B by +^"+format(this.effect())+" and increases B energizer cap by 1.2x for <b>1e11 product</b> a second"
+                return "BarginTeam gives you their B supercharger which powers B by +^"+format(this.effect())+" (capped at 0.15) and increases B energizer cap by 1.2x for <b>1e11 product</b> a second"
             }
         },
         CreationPlaza: {

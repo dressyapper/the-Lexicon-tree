@@ -10,6 +10,11 @@ addLayer("H", {
     milestonePopups: true,
     requires() {
         let req = new Decimal(1e55)
+        if (hasUpgrade("I", 123)) req = req.div(player["%"].points)
+
+
+
+
         return req
     },
     autoUpgrade() {
@@ -21,10 +26,10 @@ addLayer("H", {
     type: "custom", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
     branches: ["G", "H"],
     getResetGain() {
-        let x = new Decimal(player.G.gps).div(1e55).pow(1.5)
+        let x = new Decimal(player.G.gps).div(tmp[this.layer].requires).pow(1.5)
 
         if (x.gte(10000)) {
-            x = new Decimal(10000).add((player.G.gps).div(1e55).pow(new Decimal(1)))
+            x = new Decimal(10000).add((player.G.gps).div(tmp[this.layer].requires).pow(new Decimal(1)))
         }
 
         return x.floor().min(this.cap())
@@ -36,7 +41,7 @@ addLayer("H", {
         return c
     },
     getNextAt() {
-        let x = new Decimal(1e55)
+        let x = new Decimal(tmp[this.layer].requires)
         return x
     },
     canReset() {
@@ -48,8 +53,8 @@ addLayer("H", {
         }
     },
     reachedinf() {
-        if (player[this.layer].points.gte(new Decimal(2).pow(1024))) {
-            player[this.layer].points = new Decimal(new Decimal(2).pow(1024))
+        if (player[this.layer].points.gte(1.79e308)) {
+            player[this.layer].points = new Decimal(1.79e308)
             player[this.layer].reachInf = true
         }
         else {
@@ -60,6 +65,7 @@ addLayer("H", {
         mult = new Decimal(1)
         if (hasUpgrade("I", 11)) mult = mult.times(10)
         if (hasUpgrade("I", 13)) mult = mult.times(upgradeEffect("I", 13))
+        if (hasUpgrade("I", 11)) mult = mult.times(tmp.A.atomeff)
             
         return mult
     },
@@ -112,10 +118,15 @@ addLayer("H", {
     hotkeys: [
         {key: "h", description: "H: Reset for H", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
-    layerShown(){if (hasChallenge("G", 22)) {
-        player[this.layer].shown = true
-    }
-    return player[this.layer].shown},
+    gameview() {
+        return 0
+    },
+    layerShown(){
+        if (hasChallenge("G", 22)) {
+            player[this.layer].shown = true
+        }
+        return player[this.layer].shown && player.gameview.includes(this.gameview())
+    },
     infoboxes: {
         start: {
             title: "The beginning",
@@ -125,10 +136,14 @@ addLayer("H", {
     effect() {
         let effect = player.H.total.add(1).log(10).div(25).add(1)
 
+        effect = effect.min(1.5)
+
+
+
         return effect
     },
     effectDescription() {
-        let x = "and your total Hydrogen boost LP by ^"+format(this.effect())
+        let x = "and your total Hydrogen boost LP by ^"+format(this.effect())+(this.effect().gte(1.5) ? "(CAPPED)" : "")
         return x
     },
     upgrades: {

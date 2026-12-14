@@ -178,6 +178,7 @@ function generatePoints(layer, diff) {
 }
 
 function doReset(layer, force=false) {
+	console.log(layer)
 	if (tmp[layer].type == "none") return
 	let row = tmp[layer].row
 	if (!force) {
@@ -223,7 +224,10 @@ function doReset(layer, force=false) {
 
 	player.points = (row == 0 ? decimalZero : getStartPoints())
 
-	for (let x = row; x >= 0; x--) rowReset(x, layer)
+	for (let x = row; x >= 0; x--) {
+		if (x < row && run(layers[layer].skiplower, layers[layer])) continue
+		rowReset(x, layer)
+	}
 	for (r in OTHER_LAYERS){
 		rowReset(r, layer)
 	}
@@ -331,6 +335,11 @@ function autobuyUpgrades(layer){
 }
 
 function gameLoop(diff) {
+	if (player.paused) {
+		diff = 0
+	}
+
+
 	if (isEndgame() || tmp.gameEnded){
 		tmp.gameEnded = true
 		clearParticles()
@@ -372,7 +381,7 @@ function gameLoop(diff) {
 	for (let x = maxRow; x >= 0; x--){
 		for (item in TREE_LAYERS[x]) {
 			let layer = TREE_LAYERS[x][item]
-			if (tmp[layer].autoPrestige && tmp[layer].canReset) doReset(layer);
+			if (tmp[layer].autoPrestige && tmp[layer].canReset && !inChallenge("C", 16)) doReset(layer);
 			if (layers[layer].automate) layers[layer].automate();
 			if (tmp[layer].autoUpgrade) autobuyUpgrades(layer)
 		}
@@ -381,7 +390,7 @@ function gameLoop(diff) {
 	for (row in OTHER_LAYERS){
 		for (item in OTHER_LAYERS[row]) {
 			let layer = OTHER_LAYERS[row][item]
-			if (tmp[layer].autoPrestige && tmp[layer].canReset) doReset(layer);
+			if (tmp[layer].autoPrestige && tmp[layer].canReset && !inChallenge("C", 16)) doReset(layer);
 			if (layers[layer].automate) layers[layer].automate();
 				player[layer].best = player[layer].best.max(player[layer].points)
 			if (tmp[layer].autoUpgrade) autobuyUpgrades(layer)
@@ -440,6 +449,7 @@ var interval = setInterval(function() {
 	fixNaNs()
 	adjustPopupTime(trueDiff)
 	updateParticles(trueDiff)
+	checkIfInChallenge()
 	if (tmp.reachedInf) {
 		player.points = new Decimal(1.79e308)
 	}
