@@ -157,8 +157,8 @@ addLayer("I", {
     update(diff) {
         let pg = new Decimal(0)
 
-        if (hasUpgrade("I", 181)) pg = new Decimal(0.1)
-        player.I.infinities = player.I.infinities.add(player.I.infgain.times(diff))
+        if (hasUpgrade("I", 191)) pg = new Decimal(0.1)
+        player.I.infinities = player.I.infinities.add(player.I.infgain.times(pg).times(diff))
     },
     row: 9, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
