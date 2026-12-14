@@ -3045,7 +3045,7 @@ addLayer("I", {
                 "blank",
             ],
     
-            unlocked() {return hasUpgrade("I", 131)}
+            unlocked() {return hasUpgrade("I", 191)}
         },
     },
     challenges: {
