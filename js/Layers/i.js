@@ -2782,7 +2782,7 @@ addLayer("I", {
             cost() {
                 let inf = player.I.totalenchanted.compressed.pow(1.2).ceil().add(player.I.totalenchanted.compressed.add(1))
 
-                if (inf.gte(100)) {
+                if (inf.gte(111)) {
                     inf = inf.times(inf.sub(98))
                 }
                 return inf
