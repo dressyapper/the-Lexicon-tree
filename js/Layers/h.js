@@ -10,7 +10,7 @@ addLayer("H", {
     milestonePopups: true,
     requires() {
         let req = new Decimal(1e55)
-        if (hasUpgrade("I", 123)) req = req.div(player["%"].points)
+        if (hasUpgrade("I", 123)) req = req.div(player["%"].points.max(1))
 
 
 
@@ -37,7 +37,7 @@ addLayer("H", {
     cap() {
         let c = new Decimal(100000)
 
-        c = c.times(new Decimal(player["%"] ? new Decimal(player["%"].effect.h).add(1) : 1))
+        c = c.times(player["%"] ? new Decimal(player["%"].effect.h).add(1) : 1)
         return c
     },
     getNextAt() {
