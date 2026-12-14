@@ -521,7 +521,7 @@ addLayer("B", {
             purchaseGain() {
                 let x
 
-                x = new Decimal(1).times(tmp.B.buyperbuybp)
+                x = new Decimal(1).add(tmp.B.buyperbuybp)
 
                 return x
             },
