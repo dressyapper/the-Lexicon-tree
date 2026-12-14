@@ -140,6 +140,7 @@ addLayer("I", {
         }
     },
     passiveGeneration() {
+        let pg  = new Decimal(0)
         function cangenerate() {
             let cangen = true
 
