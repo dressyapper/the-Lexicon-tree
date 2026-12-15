@@ -2520,7 +2520,7 @@ addLayer("I", {
             desc() {
                 return "Unlock Infinity challenge 5"
             },
-            required: [161,162,163,164,165],
+            required: [181],
             cost: {
                 t: new Decimal(5),
                 c: new Decimal(15),
@@ -3217,7 +3217,7 @@ addLayer("I", {
                 return player.points.gte(1.79e308)
             },
             unlocked() { 
-                return (hasUpgrade("I", 171)) 
+                return (hasUpgrade("I", 191)) 
             },
             infinitypoint() {
                 return new Decimal(player.I.totalenchanted.infinity)
