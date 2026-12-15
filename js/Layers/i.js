@@ -78,7 +78,7 @@ addLayer("I", {
         if (hasUpgrade("I", 25)) i = i.times(3)
         i = i.times(new Decimal(player["%"] ? new Decimal(player["%"].effect.i).add(1) : 1))
         if (hasUpgrade("I", 152)) i = i.times(5)
-        if (inChallenge("I", 11) && hasMilestone("I", 3)) i = i.times(1500)
+        if (inChallenge("I", 11) && !inChallenge("I", 15) && hasMilestone("I", 3)) i = i.times(1500)
         if (hasChallenge("I", 15)) i = i.times(challenge("I", 15).infinity)
 
 
