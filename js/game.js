@@ -390,10 +390,10 @@ function gameLoop(diff) {
 	for (row in OTHER_LAYERS){
 		for (item in OTHER_LAYERS[row]) {
 			let layer = OTHER_LAYERS[row][item]
-			if (tmp[layer].autoPrestige && tmp[layer].canReset && !inChallenge("C", 16)) doReset(layer);
 			if (layers[layer].automate) layers[layer].automate();
-				player[layer].best = player[layer].best.max(player[layer].points)
+			player[layer].best = player[layer].best.max(player[layer].points)
 			if (tmp[layer].autoUpgrade) autobuyUpgrades(layer)
+			if (tmp[layer].autoPrestige && tmp[layer].canReset && !inChallenge("C", 16)) doReset(layer);
 		}
 	}
 

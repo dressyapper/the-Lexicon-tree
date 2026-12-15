@@ -160,7 +160,7 @@ addLayer("A", {
         if (hasMilestone("A", 6)) eff = eff.div(1e10)
         if (hasMilestone("A", 7)) eff = eff.div(1e150)
 
-
+        eff = eff.max(1)
 
         return eff
     },
