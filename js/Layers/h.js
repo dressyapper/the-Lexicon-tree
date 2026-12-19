@@ -24,7 +24,7 @@ addLayer("H", {
     baseResource: "GPS", // Name of resource prestige is based on
     baseAmount() {return player.G.gps}, // Get the current amount of baseResource
     type: "custom", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    branches: ["G", "H"],
+    branches: ["G"],
     getResetGain() {
         let x = new Decimal(player.G.gps).div(tmp[this.layer].requires).pow(1.5)
 
@@ -91,7 +91,7 @@ addLayer("H", {
     passiveGeneration() {
         let pg = new Decimal(0)
         function cangenerate() {
-            let cangen = false
+            let cangen = true
 
 
             return cangen

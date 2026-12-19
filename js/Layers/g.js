@@ -277,6 +277,9 @@ addLayer("G", {
         else {
             player.G.gps = player.G.generators.lp.power.max(1).times(player.G.generators.a.power.max(1).times(player.G.generators["&"].power.max(1).times(player.G.generators.b.power.max(1).times(player.G.generators.c.power.max(1).times(player.G.generators.d.power.max(1).times(player.G.generators.e.power.max(1).times(player.G.generators.f.power.max(1))))))))
         }
+        if (player.G.gps.gte(1.79e308) && !player.breakinf) {
+            player.G.gps = new Decimal(1.79e308)
+        }
 
 
 
@@ -451,8 +454,33 @@ addLayer("G", {
             }
         }
     },
-    onPrestige() {
+    onPrestige(gain) {
+        console.log(gain)
+        function antigen(amt) {
+            const challenges = [11,12,13,14,15,16,21,22]
+            let cancomp = []
+            let a = amt.div(1).floor()
+            for (const i in challenges) {
+                console.log(i, challenges[i])
+                if (player.G.challenges[challenges[i]] < (tmp.G.challenges[challenges[i]].completionLimit || 5)) {
+                    cancomp.push(challenges[i])
+                }
+            }
 
+
+            if (a.eq(0) || cancomp.length == 0) {
+                return
+            }
+            else {
+                player.G.challenges[cancomp[Math.floor(Math.random() * cancomp.length)]] += 1
+                a = a.sub(1)
+                antigen(a)
+            }
+        }
+
+        if (hasUpgrade("&", 104)) {
+            antigen(gain)   
+        }
     },
     requires() {
         let req = new Decimal(5)
@@ -471,7 +499,7 @@ addLayer("G", {
     baseResource: "F", // Name of resource prestige is based on
     baseAmount() {return player.F.points}, // Get the current amount of baseResource
     type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    branches: ["F", "G"],
+    branches: ["F"],
     exponent() {
         let exp = new Decimal(1)
 

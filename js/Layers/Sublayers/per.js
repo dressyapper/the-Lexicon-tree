@@ -85,6 +85,7 @@ addLayer("%", {
         if (hasMilestone("%", 7)) cap = cap.add(75)
         if (hasMilestone("%", 9)) cap = cap.add(100)
 
+        if (hasMilestone("E", 3)) cap = cap.add(200)
         player["%"].amtcap = cap
 
     },

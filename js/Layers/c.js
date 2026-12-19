@@ -14,6 +14,7 @@ addLayer("C", {
         if (hasUpgrade("C", 31)) req = req.div(100)
         if (hasUpgrade("D", 22) && player.D.mode == "Dusk") req = req.div(upgradeEffect("D", 22))
         if (hasUpgrade("D", 22) && player.D.mode == "Day") req = req.div(10)
+        if (inChallenge("E", 12) && hasMilestone("E", 2)) req = req.div(player.E.highestescompletion.add(1).log(10).pow(5))
         return req
     },
     reachedinf() {
@@ -55,6 +56,11 @@ addLayer("C", {
         if (hasUpgrade("I", 23)) mult = mult.times(1e15)
         if (hasUpgrade("I", 121)) mult = mult.times(upgradeEffect("I", 121))
         if (player.I.feature.a) mult = mult.times(tmp.A.atomeff)
+        if (player.I.feature.c && hasChallenge("C", 16)) mult = mult.times(layerEffect(")").max(1))
+        if (inChallenge("E", 12)) mult = mult.pow(0.01)
+
+
+        if (player[this.layer].reachInf && !player.breakInf) mult = new Decimal(0)
 
 
         return mult
@@ -72,6 +78,7 @@ addLayer("C", {
         if (hasUpgrade("E", 22)) pg = new Decimal(0.5)
         if (hasUpgrade("F", 26)) pg = pg.add(upgradeEffect("F", 26))
         if (hasUpgrade("I", 14)) pg = pg.add(0.1)
+        if (player[this.layer].reachInf && !player.breakinf) cangen = false
         return pg
     },
     /*effectDescription() {
@@ -80,14 +87,18 @@ addLayer("C", {
     doReset(reset) {
         if (layers[reset].row <= this.row) return 
 
-        let keep = ["shown"]
+        let keepc16 = false
 
+        let keep = ["shown"]
+        if (hasChallenge("C", 16)) keepc16 = true
         if (hasUpgrade("D", 21)) keep.push("challenges")
         layerDataReset(this.layer, keep)
         if (hasUpgrade("$", 22) && player.C.challenges[14] == 0) {player.C.challenges[14] = 1}
+
+        if (keepc16) {player.C.challenges[16] = 1}
     },
 
-    branches: ["B", "C"],
+    branches: ["B"],
     row: 2, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
         {key: "c", description: "C: Reset for C", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
@@ -106,8 +117,8 @@ addLayer("C", {
         let p = new Decimal(10)
 
         let effect = player.C.total.add(1).log(p).add(1)
-        if (hasUpgrade("D", 14) && player.D.mode == "Dusk" && player.offTime) effect = effect.times(3)
-        if (hasUpgrade("D", 14) && player.D.mode == "Dawn" && !player.offTime) effect = effect.times(2)
+        if (hasUpgrade("D", 14) && player.D.mode == "Dusk" && player.offTime) effect = effect.times(new Decimal(3).times(player.D.cycle.add(1)))
+        if (hasUpgrade("D", 14) && player.D.mode == "Dawn" && !player.offTime) effect = effect.times(new Decimal(2).times(player.D.cycle.add(1)))
         return effect
     },
     effectDescription() {
@@ -485,7 +496,7 @@ addLayer("C", {
             rewardDescription() {
                 let x = "Beat this challenge to find out!"
                 if (hasChallenge(this.layer, this.id)) {
-                    x = "They are now layers but not now, I will do this later.<br>Fastest time: "+formatTime(player.C.fastestc16completion)
+                    x = "Unlock ) layer<br>Fastest time: "+formatTime(player.C.fastestc16completion)
                 }
 
                 return x

@@ -58,6 +58,10 @@ function setGridData(layer, id, data) {
 	player[layer].grid[id] = data
 }
 
+function setGridDataObj(layer, id, property, data) {
+	player[layer].grid[id][property] = data
+}
+
 function upgradeEffect(layer, id) {
 	return (tmp[layer].upgrades[id].effect)
 }

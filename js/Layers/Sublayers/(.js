@@ -590,6 +590,7 @@ addLayer("(", {
             },
             "Ground": {
                 content: [
+                    "blank",
                     ["display-text", "What a rich looking place. Lets explore!"],
                     "blank",
                     ["microtabs", "ground"],
@@ -622,6 +623,7 @@ addLayer("(", {
         basement: {
             "Pile of boxes": {
                 content: [
+                    "blank",
                     ["microtabs", "basement_boxes"],
                     "blank",
                     "blank",
@@ -629,6 +631,7 @@ addLayer("(", {
             },
             "Mysterious Painting": {
                 content: [
+                    "blank",
                     ["display-text", "Its a painting of a woman from the 1700s. This looks like it could sell for alot of money."],
                     "blank",
                     "blank",
@@ -636,6 +639,7 @@ addLayer("(", {
             },
             "Tools": {
                 content: [
+                    "blank",
                     ["display-text", "Its a pile of tools, Take one?"],
                     ["clickable", 22],
                     "blank",
@@ -644,6 +648,7 @@ addLayer("(", {
             },
             "Map": {
                 content: [
+                    "blank",
                     ["display-text", "A map of this house. It looks like the attic requires a key..."],
                     "blank",
                     "blank",
@@ -651,6 +656,7 @@ addLayer("(", {
             },
             "Newsletter": {
                 content: [
+                    "blank",
                     ["display-text", 'Its a faded out newsletter, "Local Man found with red substance that poses as a world thre" the rest is too hard to read.'],
                     "blank",
                     "blank",
@@ -660,6 +666,7 @@ addLayer("(", {
         basement_boxes: {
             "Box 1": {
                 content: [
+                    "blank",
                     ["display-text", "Nothing here..."],
                     "blank",
                     "blank",
@@ -667,6 +674,7 @@ addLayer("(", {
             },
             "Box 2": {
                 content: [
+                    "blank",
                     ["display-text", "Nothing here..."],
                     "blank",
                     "blank",
@@ -674,6 +682,7 @@ addLayer("(", {
             },
             "Box 3": {
                 content: [
+                    "blank",
                     ["display-text", "A key!"],
                     ["clickable", 21],
                     "blank",
@@ -682,6 +691,7 @@ addLayer("(", {
             },
             "Box 4": {
                 content: [
+                    "blank",
                     ["display-text", "Nothing here..."],
                     "blank",
                     "blank",
@@ -691,6 +701,7 @@ addLayer("(", {
         ground: {
             "Entrance": {
                 content: [
+                    "blank",
                     ["display-text", "Fancy looking door"],
                     "blank",
                     "blank",
@@ -698,6 +709,7 @@ addLayer("(", {
             },
             "Reception": {
                 content: [
+                    "blank",
                     ["display-text", "Its a bell..."],
                     ["clickable", 23],
                     "blank",
@@ -706,6 +718,7 @@ addLayer("(", {
             },
             "Couch": {
                 content: [
+                    "blank",
                     ["display-text", "I think I should stay on track"],
                     "blank",
                     "blank",
@@ -713,6 +726,7 @@ addLayer("(", {
             },
             "Beverage dispenser": {
                 content: [
+                    "blank",
                     ["display-text", "It looks like water but slightly grey"],
                     ["clickable", 24],
                     "blank",
@@ -723,6 +737,7 @@ addLayer("(", {
         floor1: {
             "Door": {
                 content: [
+                    "blank",
                     ["display-text", "Its a door to a room that needs a key."],
                     () => {
                         if (player["("].vipopen) {
@@ -738,6 +753,7 @@ addLayer("(", {
             },
             "Bed": {
                 content: [
+                    "blank",
                     ["display-text", "I really do think I should stay on track"],
                     "blank",
                     "blank",
@@ -754,6 +770,7 @@ addLayer("(", {
             },
             "Safe": {
                 content: [
+                    "blank",
                     ["display-text", "There is a safe! Finally something useful."],
                     ["raw-html", `<input id="lb-safe-code" type="number" placeholder="Code?" value=""><button id="lb-safe-confirm" onclick="    if (document.getElementById('lb-safe-code').value == '1414') {player['('].safe = true}">Confirm</button>`],
                     "blank",
@@ -765,6 +782,7 @@ addLayer("(", {
         floor2: {
             "Empty Storage Room": {
                 content: [
+                    "blank",
                     ["display-text", "Useless."],
                     "blank",
                     "blank",
@@ -774,6 +792,7 @@ addLayer("(", {
         floor3: {
             "Attic": {
                 content: [
+                    "blank",
                     ["display-text", "You look up and there is a ladder leading to a door with a key."],
                     () => {
                         if (player["("].openattic) {
@@ -791,6 +810,7 @@ addLayer("(", {
         bathroom: {
             "Sink": {
                 content: [
+                    "blank",
                     ["display-text", "There is a sink here, and soap."],
                     ["clickable", 25],
                     "blank",
@@ -799,6 +819,7 @@ addLayer("(", {
             },
             "Toilet": {
                 content: [
+                    "blank",
                     ["display-text", "Its a toilet, dont you dare."],
                     ["clickable", 26],
                     "blank",
@@ -807,6 +828,7 @@ addLayer("(", {
             },
             "Bin": {
                 content: [
+                    "blank",
                     ["display-text", "Very dirty"],
                     "blank",
                     "blank",
@@ -814,6 +836,7 @@ addLayer("(", {
             },
             "Mirror": {
                 content: [
+                    "blank",
                     ["display-text", "You see yourself in the mirror, you look closer and see someone who should hurry up with their goal."],
                     "blank",
                     "blank",
@@ -823,6 +846,7 @@ addLayer("(", {
         attic: {
             "Room": {
                 content: [
+                    "blank",
                     ["display-text", "This room has a door that cant ope- yeah screw it lets just break it down"],
                     () => {
                         if (getBuyableAmount("(", 11) < 15) {
@@ -838,6 +862,7 @@ addLayer("(", {
             },
             "Boxes": {
                 content: [
+                    "blank",
                     ["display-text", "Lets leave these ones."],
                     "blank",
                     "blank",
@@ -845,6 +870,7 @@ addLayer("(", {
             },
             "Window": {
                 content: [
+                    "blank",
                     ["display-text", "Nice view outside, I still see ( waiting for me"],
                     "blank",
                     "blank",
@@ -854,6 +880,7 @@ addLayer("(", {
         atticroom: {
             "Boxes": {
                 content: [
+                    "blank",
                     ["display-text", "Lets leave these ones as well."],
                     "blank",
                     "blank",
@@ -861,6 +888,7 @@ addLayer("(", {
             },
             "Code": {
                 content: [
+                    "blank",
                     ["display-text", 'Theres a piece of paper here. "EMERGENCY CODE TO SAFE, PLEASE KEEP THIS PRIVATE. 1414" this is useful I should remember it.'],
                     "blank",
                     "blank",
@@ -872,6 +900,7 @@ addLayer("(", {
                 content() {
                     let x = [
                         //["microtabs", "stuff"],
+                        "blank",
                         ["infobox", "2"],
                         "blank",
                         ["clickable",12],

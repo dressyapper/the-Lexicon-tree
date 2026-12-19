@@ -10,6 +10,7 @@ addLayer("B", {
         power: new Decimal(0),
         bpsoftcap: new Decimal(1),
         br: new Decimal(0),
+        powergain: new Decimal(0)
     }},
     update(diff) {
         player.B.br = getBuyableAmount("B", 36)
@@ -21,6 +22,8 @@ addLayer("B", {
 
         let p = new Decimal(0)
         p = buyableEffect("B", 31).times(buyableEffect("B", 32)).times(buyableEffect("B", 33)).times(buyableEffect("B", 34)).times(buyableEffect("B", 35)).div(player.B.bpsoftcap)
+        if (hasMilestone("E", 1)) p = p.pow(player.E.highestescompletion.add(1).log(1e15).add(1))
+        player.B.powergain = p
         player.B.power = player.B.power.add(p.times(diff))
     },
     autoUpgrade() {
@@ -92,6 +95,8 @@ addLayer("B", {
             if (inChallenge("G", 13)) cangen = false
             if (inChallenge("G", 15)) cangen = false
 
+            if (player[this.layer].reachInf && !player.breakinf) cangen = false
+
             return cangen
         }
         let pg = new Decimal(0)
@@ -133,7 +138,7 @@ addLayer("B", {
         if (hasAchievement("Ach", 44)) mult = mult.times(10)
         if (hasUpgrade("D", 23)) mult = mult.times(1e5)
         if (hasUpgrade("D", 34) && player.D.mode == "Dusk") mult = mult.times(12.5)
-        if (hasUpgrade("D", 13) && player.D.mode == "Dawn") mult = mult.times(player.points.add(1).log(100000).add(1))
+        if (hasUpgrade("D", 13) && player.D.mode == "Dawn") mult = mult.times(player.points.times(player.D.cycle.add(1)).add(1).log(100000).add(1))
         if (hasUpgrade("D", 13) && player.D.mode == "Dusk" && !player.offTime) mult = mult.div(7)
         if (hasUpgrade("D", 53)) mult = mult.times(100)
         if (hasUpgrade("D", 15) && player.D.mode == "Dawn" && player.offTime) mult = mult.div(player.D.points.add(1))
@@ -152,6 +157,10 @@ addLayer("B", {
         if (hasUpgrade("I", 121)) mult = mult.times(upgradeEffect("I", 121))
         if (hasUpgrade("I", 122)) mult = mult.times(upgradeEffect("I", 122))
         if (player.I.feature.a) mult = mult.times(tmp.A.atomeff)
+        if (inChallenge("E", 12)) mult = mult.pow(0.01)
+
+        
+        if (player[this.layer].reachInf && !player.breakInf) mult = new Decimal(0)
         
 
         return mult
@@ -190,7 +199,7 @@ addLayer("B", {
     effectDescription() {
         return "but your total B boosts A by "+format(this.effect())+"x"
     },
-    branches: ["A", "B"],
+    branches: ["A"],
     row: 1, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
         {key: "b", description: "b: Reset for B", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
@@ -626,7 +635,9 @@ addLayer("B", {
                 return player.B.power.gte(this.cost())
             },
             buy() {
-                player.B.power = player.B.power.sub(this.cost())
+                if (!hasUpgrade("&", 102)) {
+                    player.B.power = player.B.power.sub(this.cost())
+                }
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             effect(x) {
@@ -669,7 +680,9 @@ addLayer("B", {
                 return player.B.power.gte(this.cost())
             },
             buy() {
-                player.B.power = player.B.power.sub(this.cost())
+                if (!hasUpgrade("&", 102)) {
+                    player.B.power = player.B.power.sub(this.cost())
+                }
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             effect(x) {
@@ -710,7 +723,9 @@ addLayer("B", {
                 return player.B.power.gte(this.cost())
             },
             buy() {
-                player.B.power = player.B.power.sub(this.cost())
+                if (!hasUpgrade("&", 102)) {
+                    player.B.power = player.B.power.sub(this.cost())
+                }
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             effect(x) {
@@ -751,7 +766,9 @@ addLayer("B", {
                 return player.B.power.gte(this.cost())
             },
             buy() {
-                player.B.power = player.B.power.sub(this.cost())
+                if (!hasUpgrade("&", 102)) {
+                    player.B.power = player.B.power.sub(this.cost())
+                }
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             effect(x) {
@@ -792,7 +809,9 @@ addLayer("B", {
                 return player.B.power.gte(this.cost())
             },
             buy() {
-                player.B.power = player.B.power.sub(this.cost())
+                if (!hasUpgrade("&", 102)) {
+                    player.B.power = player.B.power.sub(this.cost())
+                }
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             effect(x) {
@@ -836,7 +855,6 @@ addLayer("B", {
                 return player.B.power.gte(this.cost())
             },
             buy() {
-                player.B.power = player.B.power.sub(this.cost())
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
                 player.B.buyables[31] = new Decimal(0)
                 player.B.buyables[32] = new Decimal(0)
@@ -1005,7 +1023,7 @@ addLayer("B", {
                 "prestige-button",
                 "blank",
                 ["display-text", function() { 
-                    return 'You have <h2 style="color: orange; text-shadow: 0px 0px 10px orange; display: inline;">' + format(player.B.power, 2) + '</h2><span> Buyable Power</span><br>You are getting <h2 style="color: orange; text-shadow: 0px 0px 10px orange; display: inline;">' + format(buyableEffect("B", 31).times(buyableEffect("B", 32)).times(buyableEffect("B", 33)).times(buyableEffect("B", 34)).times(buyableEffect("B", 35)).div(player.B.bpsoftcap), 2) + '</h2><span> Buyable Power per second '+(player.B.bpsoftcap.gt(1) ? "/"+format(player.B.bpsoftcap)+" softcap" : "")+'</span><br><br>Your BP is boosting: <br>';
+                    return 'You have <h2 style="color: orange; text-shadow: 0px 0px 10px orange; display: inline;">' + format(player.B.power, 2) + '</h2><span> Buyable Power</span><br>You are getting <h2 style="color: orange; text-shadow: 0px 0px 10px orange; display: inline;">' + format(player.B.powergain) + '</h2><span> Buyable Power per second '+(player.B.bpsoftcap.gt(1) ? "(/"+format(player.B.bpsoftcap)+" softcap)" : "")+'</span><br><br>Your BP is boosting: <br>';
                 }],
                 ["display-text", function() { 
                     return 'Buyable effect by <h2 style="color: orange; text-shadow: 0px 0px 10px orange; display: inline;">' + format(tmp.B.bpmult, 2) + 'x</h2>'

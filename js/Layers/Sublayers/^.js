@@ -15,6 +15,8 @@ addLayer("^", {
             text: "ju"
         },
 
+        inventory: [],
+
         damage: new Decimal(1),
 
 
@@ -85,6 +87,8 @@ addLayer("^", {
         },
     },
 
+
+
     upgrades: {
         11: {
             title: "",
@@ -109,6 +113,28 @@ addLayer("^", {
             }
         },
     },
+    grid: {
+        rows: 4, // If these are dynamic make sure to have a max value as well!
+        cols: 5,
+        getStartData(id) {
+            return {
+                
+            }
+        },
+        getUnlocked(id) { // Default
+            return true
+        },
+        getCanClick(data, id) {
+            return true
+        },
+        onClick(data, id) { 
+            player[this.layer].grid[id]++
+        },
+        getDisplay(data, id) {
+            return data 
+        },
+
+    },
     tabFormat: {
         "^": {
             content: [
@@ -121,6 +147,15 @@ addLayer("^", {
                 ["bar", "ore"],
                 ["clickable",[11]],
                 ["infobox", "minigame"],
+            ],
+    
+            unlocked() {return true}
+        },
+        "Inventory": {
+            content: [
+                "grid",
+                "blank",
+                "blank",
             ],
     
             unlocked() {return true}
@@ -148,3 +183,13 @@ addLayer("^", {
         },
     }
 })
+
+let mining_game = {
+    ore: {
+        "Stone": {
+            chance: 0.1,
+            health: new Decimal(10),
+            
+        }
+    }
+}

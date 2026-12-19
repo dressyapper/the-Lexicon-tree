@@ -53,7 +53,7 @@ addLayer("I", {
     baseResource: "LP", // Name of resource prestige is based on
     baseAmount() {return player.points}, // Get the current amount of baseResource
     type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    branches: ["H", "I"],
+    branches: ["H"],
     exponent() {
         let exp = new Decimal(2)
         return exp
@@ -240,7 +240,12 @@ addLayer("I", {
                 }
             },
             effectDisplay() {
-                return format(upgradeEffect(this.layer, this.id))+"x"
+                if (this.effect().gte(this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
             },
             effectCap() {
                 return new Decimal(1e15)
@@ -249,7 +254,7 @@ addLayer("I", {
         },
         13: {
             title: "Synergy Point",
-            description() {return "Total Infinity Points boost A-H "+(this.effect().gte(this.effectCap()) ? "(CAPPED)" : "")},
+            description() {return "Total Infinity Points boost A-H "},
             cost: new Decimal(1),
             effect() {
                 let eff = new Decimal(1.01).pow(player.I.total.add(1)).log(10)
@@ -268,7 +273,12 @@ addLayer("I", {
                 return new Decimal(1000)
             },
             effectDisplay() {
-                return format(upgradeEffect(this.layer, this.id))+"x"
+                if (this.effect().gte(this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
             },
             unlocked() {return hasUpgrade("I", 12)},
         },
@@ -293,7 +303,15 @@ addLayer("I", {
                 return eff
             },
             effectDisplay() {
-                return format(upgradeEffect(this.layer, this.id))+"x"
+                if (this.effect().gte(this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+            effectCap() {
+                return new Decimal(1.79e308)
             },
             unlocked() {return hasUpgrade("I", 15)},
         },
@@ -2890,6 +2908,21 @@ addLayer("I", {
                 if (this.currentfeature() == "C") {
                     return "Requires 1e100 C and 1e50 BP"
                 }
+                if (this.currentfeature() == "D") {
+                    return "Requires 1e90 D and 1e22 )E"
+                }
+                if (this.currentfeature() == "E") {
+                    return "1e200 E and 30000 Cycles"
+                }
+                if (this.currentfeature() == "F") {
+                    return "1.79e308 "+(player.F.productname || "Product")+" and 1e32 ES completion"
+                }
+                if (this.currentfeature() == "G") {
+                    return "Soon"
+                }
+                if (this.currentfeature() == "H") {
+                    return "Soon"
+                }
             },
             requirement() {
                 if (this.currentfeature() == "A") {
@@ -2900,6 +2933,15 @@ addLayer("I", {
                 }
                 if (this.currentfeature() == "C") {
                     return player.C.points.gte(1e100) && player.B.power.gte(1e50)
+                }
+                if (this.currentfeature() == "D") {
+                    return player.D.points.gte(1e90) && player[")"].energy.gte(1e22)
+                }
+                if (this.currentfeature() == "E") {
+                    return player.E.points.gte(1e200) && player.D.cycle.gte(30000)
+                }
+                if (this.currentfeature() == "F") {
+                    return player.F.product.gte(1.79e308) && player.E.highestescompletion.gte(1e32)
                 }
             },
             style() {

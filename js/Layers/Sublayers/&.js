@@ -44,7 +44,7 @@ addLayer("&", {
         {key: "p", description: "P: Reset for prestige points", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
     resetsNothing: true,
-    branches: ["A", "&"],
+    branches: ["A"],
     gameview() {
         return 0
     },
@@ -69,6 +69,12 @@ addLayer("&", {
             if (hasUpgrade("&", 81) && hasMilestone("A", 3)) {
                 buyBuyable("A", 11)
             }
+            if (hasUpgrade("&", 101)) {
+                buyBuyable("A", 21)
+                if (hasMilestone("A", 5)) {
+                    buyBuyable("A", 22)
+                }
+            }
             if (hasUpgrade("&", 92)) {
                 buyBuyable("B", 36)
                 buyBuyable("B", 32)
@@ -76,6 +82,9 @@ addLayer("&", {
                 buyBuyable("B", 34)
                 buyBuyable("B", 35)
                 buyBuyable("B", 31)
+            }
+            if (hasUpgrade("&", 103)) {
+                clickClickable(")", 11)
             }
         }
     },
@@ -227,10 +236,47 @@ addLayer("&", {
         92: {
             title: "idk what to name these anymore",
             description: "Constantly buy Buyable Power buyables",
-            cost: new Decimal("1e1250"),
+            cost: new Decimal("1e850"),
             unlocked() {return player.B.power.gte(1e50) || hasUpgrade(this.layer, this.id)},
         },
+        93: {
+            title: "Why is this infront of B feature",
+            description: "Atom reset is based off A reset past 1.79e308 instead of 1",
+            cost: new Decimal("1e850"),
+            unlocked() {return player.A.atoms.gte(300) || hasUpgrade(this.layer, this.id)},
+        },
+        94: {
+            title: "Atomic Generation",
+            description: "They say matter cannot be created or destroyed... Generate 100% of your atom reset.",
+            cost: new Decimal("1e900"),
+            unlocked() {return player.A.atoms.gte(500) || hasUpgrade(this.layer, this.id)},
+        },
+        101: {
+            title: "700th Atom automation upgrade",
+            description: "Autobuy Atom Buyables and they do not take Atoms anymore.",
+            cost: new Decimal("1e1000"),
+            unlocked() {return player.A.atoms.gte(600) || hasUpgrade(this.layer, this.id)},
+        },
+        102: {
+            title: "200th BP upgrade",
+            description: "BP buyables no longer takes BP",
+            cost: new Decimal("1e1000"),
+            unlocked() {return player.B.power.gte(1e53) || hasUpgrade(this.layer, this.id)},
+        },
+        103: {
+            title: "Achievement 118",
+            description: "Sacrifice is constant and doesnt reset anything",
+            cost: new Decimal("1e1050"),
+            unlocked() {return player[")"].energy.gte(1e30) || hasUpgrade(this.layer, this.id)},
+        },
+        104: {
+            title: "Generator Completonator",
+            description: "Every generator you reset for give you 1 random AntiGenerator completion",
+            cost: new Decimal("1e1200"),
+            unlocked() {return player.F.points.gte(30) || hasUpgrade(this.layer, this.id)},
+        },
     },
+
     milestones: {
         1: {
             requirementDescription: "1e9 &",
@@ -281,7 +327,7 @@ addLayer("&", {
                     }
                 }],
                 "blank",
-                ["upgrades", [7,8,9]],
+                ["upgrades", [7,8,9,10,11,12]],
                 "blank",
                 ["infobox", "format"],
             ],

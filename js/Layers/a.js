@@ -7,9 +7,15 @@ addLayer("A", {
 		points: new Decimal(0),
         shown: true,
         atoms: new Decimal(0),
+        generateAtoms: true,
     }},
+    update(diff) {
+        if (hasUpgrade("&", 94) && player.A.generateAtoms) {
+            player.A.atoms = player.A.atoms.add(tmp.A.atomgain.times(diff))
+        }
+    },
     reachedinf() {
-        if (player[this.layer].points.gte(1.79e308)) {
+        if (player[this.layer].points.gte(1.79e308) && !player.brokeninf) {
             player[this.layer].points = new Decimal(1.79e308)
             player[this.layer].reachInf = true
         }
@@ -68,6 +74,7 @@ addLayer("A", {
     baseResource: "Lexiconal Points", // Name of resource prestige is based on
     baseAmount() {return player.points}, // Get the current amount of baseResource
     type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
+    branches: ["B"],
     exponent() {
         let exp = new Decimal(0.5)
 
@@ -99,7 +106,7 @@ addLayer("A", {
         if (inChallenge("C", 13) || inChallenge("G", 15)) mult = mult.div(inChallengeEffect("C", 13))
         if (hasUpgrade("B", 41)) mult = mult.times(15)
         if (hasUpgrade("D", 12) && player.D.mode == "Dusk") mult = mult.div(3)
-        if (hasUpgrade("D", 12) && player.D.mode == "Dawn") mult = mult.times(new Decimal(player.A.resetTime).pow(0.01))
+        if (hasUpgrade("D", 12) && player.D.mode == "Dawn") mult = mult.times(new Decimal(player.A.resetTime).pow(new Decimal(0.01).times(player.D.cycle.add(1).min(1500))).min(1.79e308))
         if (hasUpgrade("D", 23)) mult = mult.times(1e5)
         if (hasUpgrade("D", 34) && player.D.mode == "Dawn") mult = mult.times(25)
         if (hasUpgrade("D", 51)) mult = mult.times(100)
@@ -121,6 +128,7 @@ addLayer("A", {
         if (hasUpgrade("I", 121)) mult = mult.times(upgradeEffect("I", 121))
         if (inChallenge("I", 12)) mult = new Decimal(1)
         if (player.I.feature.a) mult = mult.div(tmp.A.atomdiv)
+        if (inChallenge("E", 12)) mult = mult.pow(0.01)
         return mult
     },
     onPrestige(gain) {
@@ -145,6 +153,17 @@ addLayer("A", {
     atomgain() {
         let a = new Decimal(player.A.points).div(1.79e308).floor()
 
+        if (hasUpgrade("&", 93)) {
+            a = new Decimal(tmp.A.resetGain).div(1.79e308).pow(0.01).floor()
+        }
+
+        if (inChallenge("E", 12)) a = new Decimal(0)
+
+        if (player.A.atoms.gte(1111)) {
+            player.A.atoms = new Decimal(1111)
+            return new Decimal(0)
+        }
+
         return a
     },
     atomdiv() {
@@ -155,7 +174,7 @@ addLayer("A", {
 
 
 
-        let eff = new Decimal(1).add(new Decimal(25).pow(player.A.atoms).sub(1).div(x))
+        let eff = new Decimal(1).add(new Decimal(20).pow(player.A.atoms).sub(1).div(x))
         eff = eff.div(buyableEffect("A", 22))
         if (hasMilestone("A", 6)) eff = eff.div(1e10)
         if (hasMilestone("A", 7)) eff = eff.div(1e150)
@@ -165,8 +184,17 @@ addLayer("A", {
         return eff
     },
     atomeff() {
-        let eff = new Decimal(1.1).pow(player.A.atoms)
+        let b = new Decimal(1.1)
+        b = b.add(challengeEffect("E", 12))
+        let eff = new Decimal(b).pow(player.A.atoms)
 
+
+
+        player.A.unsoftcapatomeff = eff
+        if (eff.gte(1e200)) {
+            eff = eff.div(new Decimal(1e200).div(eff))
+        }
+        
 
         return eff
     },
@@ -179,7 +207,7 @@ addLayer("A", {
     prestigeButtonText() {
         try {
             if (tmp[this.layer].layerShown && tmp[this.layer].ampersandformula.gte(1)) {
-                return (!(player.A.reachInf && player.I.feature.a) ? `${player[this.layer].points.lt(1e3) ? (tmp[this.layer].resetDescription !== undefined ? tmp[this.layer].resetDescription : "Reset for ") : ""}+<b>${formatWhole(tmp[this.layer].resetGain)}</b> ${tmp[this.layer].resource} ${tmp[this.layer].resetGain.lt(100) && player[this.layer].points.lt(1e3) ? `<br><br>Next at ${(tmp[this.layer].roundUpCost ? formatWhole(tmp[this.layer].nextAt) : format(tmp[this.layer].nextAt))} ${tmp[this.layer].baseResource}` : ""}` + "<b><br> " : "<b>Reset for "+format(tmp.A.atomgain)+" Atom<b><br>") +formatWhole(tmp[this.layer].ampersandformula)+" &"
+                return (!(((player.A.reachInf && !hasUpgrade("&", 93)) || (tmp.A.resetGain.gte(1.79e308) && hasUpgrade("&", 93))) && player.I.feature.a) ? `${player[this.layer].points.lt(1e3) ? (tmp[this.layer].resetDescription !== undefined ? tmp[this.layer].resetDescription : "Reset for ") : ""}+<b>${formatWhole(tmp[this.layer].resetGain)}</b> ${tmp[this.layer].resource} ${tmp[this.layer].resetGain.lt(100) && player[this.layer].points.lt(1e3) ? `<br><br>Next at ${(tmp[this.layer].roundUpCost ? formatWhole(tmp[this.layer].nextAt) : format(tmp[this.layer].nextAt))} ${tmp[this.layer].baseResource}` : ""}` + "<b><br> " : "<b>Reset for "+format(tmp.A.atomgain)+" Atom<b><br>") +formatWhole(tmp[this.layer].ampersandformula)+" &"
             }
             else {
                 return `${player[this.layer].points.lt(1e3) ? (tmp[this.layer].resetDescription !== undefined ? tmp[this.layer].resetDescription : "Reset for ") : ""}+<b>${formatWhole(tmp[this.layer].resetGain)}</b> ${tmp[this.layer].resource} ${tmp[this.layer].resetGain.lt(100) && player[this.layer].points.lt(1e3) ? `<br><br>Next at ${(tmp[this.layer].roundUpCost ? formatWhole(tmp[this.layer].nextAt) : format(tmp[this.layer].nextAt))} ${tmp[this.layer].baseResource}` : ""}`
@@ -205,7 +233,7 @@ addLayer("A", {
 
 
 
-            if (player.A.reachInf) cangen = false
+            if (player.A.reachInf && !player.breakinf) cangen = false
             return cangen
         }
         let pg = new Decimal(0)
@@ -685,8 +713,8 @@ addLayer("A", {
         },
         4: {
             requirementDescription: "25 Atoms",
-            effectDescription() {return "Energy decreases the A nerf by ^1/log1e10(x)<br>Currently: ^"+format(this.effect())} ,
-            effect() {return new Decimal(1).div(player.E.points.log(1e10))},
+            effectDescription() {return "Energy decreases the A nerf by x1/log1e10(x)<br>Currently: x"+format(this.effect())} ,
+            effect() {return new Decimal(1).div(player.E.points.add(1).log(1e10).add(1))},
             unlocked() {return player.I.feature.a},
             done() {return player.A.atoms.gte(25)},
         },
@@ -706,7 +734,13 @@ addLayer("A", {
             requirementDescription: "175 Atoms",
             effectDescription() {return "Please stop spamming milestones, /1e150 nerf"},
             unlocked() {return player.I.feature.a},
-            done() {return player.A.atoms.gte(150)},
+            done() {return player.A.atoms.gte(175)},
+        },
+        8: {
+            requirementDescription: "345 Atoms",
+            effectDescription() {return "Atomic Ascension and Atomic Fluxation cost is reduced"},
+            unlocked() {return player.I.feature.a},
+            done() {return player.A.atoms.gte(345)},
         },
     },
     buyables: {
@@ -757,6 +791,9 @@ addLayer("A", {
             },
             unlocked() {return player.I.feature.a},
             cost(x) {
+                if (hasMilestone("A", 8)) {
+                    x = x.div(2)
+                }
                 return new Decimal(10).times(new Decimal(1.5).pow(x))
             },
             display() {
@@ -772,7 +809,9 @@ addLayer("A", {
             },
             buy() {
                 if (player[this.layer].points.sign == -1) return
-                player.A.atoms = player.A.atoms.sub(this.cost())
+                if (!hasUpgrade("&", 101)) {
+                    player.A.atoms = player.A.atoms.sub(this.cost())
+                }
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             effect(x) {
@@ -792,6 +831,10 @@ addLayer("A", {
             },
             unlocked() {return hasMilestone("A", 5)},
             cost(x) {
+                if (hasMilestone("A", 8)) {
+                    x = x.div(2)
+                }
+
                 return new Decimal(10).pow(x.div(3).add(1))
             },
             display() {
@@ -807,7 +850,9 @@ addLayer("A", {
             },
             buy() {
                 if (player[this.layer].points.sign == -1) return
-                player.A.atoms = player.A.atoms.sub(this.cost())
+                if (!hasUpgrade("&", 101)) {
+                    player.A.atoms = player.A.atoms.sub(this.cost())
+                }
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             effect(x) {
@@ -826,6 +871,22 @@ addLayer("A", {
             },
             display() {
                 if (tmp.A.milestonePopups) {
+                    return "Enabled"
+                }
+                else {
+                    return "Disabled"
+                }
+            },
+            
+        },
+        12: {
+            title: "Generate Atoms?",
+            canClick() {return hasUpgrade("&", 101)},
+            onClick() {
+                player.A.generateAtoms = !player.A.generateAtoms
+            },
+            display() {
+                if (player.A.generateAtoms) {
                     return "Enabled"
                 }
                 else {
@@ -881,10 +942,11 @@ addLayer("A", {
                     return 'You have <h2 style="color: red; text-shadow: 0px 0px 10px red; display: inline;">' + format(player.A.atoms, 2) + '</h2><span> Atoms</span>';
                 }],
                 ["display-text", function() { 
-                    return 'Atoms are boosting all layers by <h2>'+format(tmp.A.atomeff)+'x</h2> but are dividing A gain by <h2>/'+format(tmp.A.atomdiv);
+                    return 'Atoms are boosting all layers by <h2>'+format(tmp.A.atomeff)+'x</h2>'+(player.A.unsoftcapatomeff.gte(1e200) ? "(/"+format(new Decimal(1e200).div(tmp.A.atomeff))+")" : "")+' but are dividing A gain by <h2>/'+format(tmp.A.atomdiv);
                 }],
                 "blank",
                 "blank",
+                ["clickable", 12],
                 ["buyables", [2]],
             ],
     

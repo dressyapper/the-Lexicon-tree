@@ -24,6 +24,15 @@ addLayer("F", {
         fakefactories: new Decimal(0),
         fakefactoriesconversion: new Decimal(0.1),
 
+        factorytool: "conveyor",
+        popularitygain: new Decimal(1),
+        conveyors: 2,
+        totalconveyors: 2,
+
+        popularity: new Decimal(0),
+        movetime: 2500,//ms
+        factoryisrunning: false,
+
     }},
     autoUpgrade() {
         return hasUpgrade("&", 16) && player.F.total.gte(1) && player.F.resetTime > 0.1
@@ -33,8 +42,10 @@ addLayer("F", {
     update(diff) {
         let p = player.F.product.add(player.F.generation.times(player.gameSpeed).times(new Decimal(1).div(player.F.rate).times(50)))
         //rate: player.F.generation.times(new Decimal(1).div(player.F.rate).times(50))
-        if (player.paused || (!player.F.enabledrobots && hasUpgrade("F", 31))) {
-            
+        if (player.paused || (!player.F.enabledrobots && hasUpgrade("F", 31)) && (p.gte(1.79e308) && !player.breakinf)) {
+            if (p.gte(1.79e308)) {
+                player.F.product = new Decimal(1.79e308)
+            }
         }
         else {
             if (hasUpgrade("F", 31)) {
@@ -125,8 +136,8 @@ addLayer("F", {
         player.F.maxCompanies = c
     },
     reachedinf() {
-        if (player[this.layer].points.gte(1.79e308)) {
-            player[this.layer].points = new Decimal(1.79e308)
+        if (player[this.layer].product.gte(1.79e308)) {
+            player[this.layer].product = new Decimal(1.79e308)
             player[this.layer].reachInf = true
         }
         else {
@@ -202,6 +213,9 @@ addLayer("F", {
     autoPrestige() {
         return hasUpgrade("&", 84)
     },
+    skiplower() {
+        return hasUpgrade("&", 84)
+    },
     onPrestige() {
         if (hasUpgrade("&", 91)) return
         else {
@@ -235,7 +249,7 @@ addLayer("F", {
     baseResource: "E", // Name of resource prestige is based on
     baseAmount() {return player.E.points}, // Get the current amount of baseResource
     type: "static", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    branches: ["E", "F"],
+    branches: ["E"],
     exponent() {
         let exp = new Decimal(1)
 
@@ -262,9 +276,6 @@ addLayer("F", {
         layerDataReset(this.layer, keep)
 
         player.F.upgrades = upgs
-    },
-    skiplower() {
-        return hasUpgrade("&", 91)
     },
     /*prestigeButtonText() {
         try {
@@ -898,6 +909,121 @@ addLayer("F", {
                 return eff
             },
         },
+        21: {
+            title: "Factory Workers",
+            description: "15% less movement time",
+            purchaseLimit() {
+                let limit = new Decimal(25)
+
+                return limit.floor()
+            },
+            unlocked() {return player.I.feature.f},
+            cost(x) {
+                let c = new Decimal(10).pow(x.add(1).div(10))
+
+                return c
+            },
+            display() {
+                if (this.purchaseLimit()) {
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " Popularity" + "<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "/"+format(this.purchaseLimit())+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"%" 
+                }
+                else {
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " Popularity" + "<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"%"
+                }
+            },
+            canAfford() {
+                return player[this.layer].popularity.gte(this.cost())
+            },
+            buy() {
+                if (player[this.layer].points.sign == -1) return
+                player[this.layer].popularity = player[this.layer].popularity.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+            },
+            effect(x) {
+                let eff = 1.15 ** x
+                return eff
+            },
+        },
+        22: {
+            title: "Factory Conveyor",
+            description: "+1 Conveyor",
+            purchaseLimit() {
+                let limit = new Decimal(79)
+
+                return limit.floor()
+            },
+            unlocked() {return player.I.feature.f},
+            cost(x) {
+                let c = new Decimal(1.1).pow(x.div(2).pow(2))
+
+                return c
+            },
+            display() {
+                if (this.purchaseLimit()) {
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " Popularity" + "<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "/"+format(this.purchaseLimit())+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"%" 
+                }
+                else {
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " Popularity" + "<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"%"
+                }
+            },
+            canAfford() {
+                return player[this.layer].popularity.gte(this.cost())
+            },
+            buy() {
+                if (player[this.layer].points.sign == -1) return
+                player[this.layer].popularity = player[this.layer].popularity.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+
+                player.F.conveyors++
+                player.F.totalconveyors++
+            },
+        },
+        23: {
+            title: "Factory Production Line",
+            description: "+0.01x popularity gain per conveyor",
+            purchaseLimit() {
+                let limit = new Decimal(19)
+
+                return limit.floor()
+            },
+            unlocked() {return player.I.feature.f},
+            cost(x) {
+                let c = new Decimal(30).times(x.add(1))
+
+                return c
+            },
+            display() {
+                if (this.purchaseLimit()) {
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " Popularity" + "<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "/"+format(this.purchaseLimit())+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"%" 
+                }
+                else {
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " Popularity" + "<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"%"
+                }
+            },
+            canAfford() {
+                return player[this.layer].popularity.gte(this.cost())
+            },
+            effect(x) {
+                let eff = x.div(100)
+
+
+
+                return eff
+
+            },
+            buy() {
+                if (player[this.layer].points.sign == -1) return
+                player[this.layer].popularity = player[this.layer].popularity.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+            },
+        },
+    },
+    movetime() {
+        let x = 2500
+
+        x = x / buyableEffect("F", 21)
+
+        player.F.movetime = x
     },
     clickables: {
         11: {
@@ -949,7 +1075,7 @@ addLayer("F", {
             },
             canClick() {return player.F.product.gte(this.cost()) && !player.E.points.eq(0)},
             onClick() {
-                player.E.points = player.E.points.add(player.F.product.div(5))
+                player.E.points = player.E.points.add(player.F.product.div(5).min(1.79e308))
                 player.F.product = new Decimal(0)
                 player.F.enabledrobots = false
             },
@@ -958,7 +1084,7 @@ addLayer("F", {
                     return "<h3>You cannot have 0 E to do this</h3>"
                 }
                 else {
-                    return "Through some sort of dark magic you can sell all your product for "+format(player.F.product.div(5))+" Energy and disable robots"
+                    return "Through some sort of dark magic you can sell all your product for "+format(player.F.product.div(5).min(1.79e308))+" Energy and disable robots"
                 }
             },
             unlocked() {
@@ -1116,7 +1242,7 @@ addLayer("F", {
                 }
             },
             display() {
-                return "Geneate"
+                return "Generate"
             },
             unlocked() {
                 return hasUpgrade("F", 36)
@@ -1133,7 +1259,185 @@ addLayer("F", {
                     }
                 }
             },
-        }
+        },
+        51: {
+            title() {return "Tool"},
+            canClick() {return !player.F.factoryisrunning},
+            onClick() {
+                let tool = ["conveyor", "factory", "shop", "none"]
+                if (tool.indexOf(player.F.factorytool)+1 % tool.length == tool.length) {
+                    player.F.factorytool = tool[0]
+                }
+                else {
+                    player.F.factorytool = tool[tool.indexOf(player.F.factorytool)+1 % tool.length]
+                }
+                updateClickableTemp("F")
+            },
+            display() {
+                return player.F.factorytool
+            },
+            unlocked() {
+                return player.I.feature.f
+            },
+            style() {
+            },
+            
+        },
+        52: {
+            title() {return "Launch"},
+            canClick() {
+                let hasfactory = false
+                let shophas = false
+                let factoryid
+                for (i in player.F.grid){
+                    let g = player.F.grid[i]
+                    if (g.type == "factory") {hasfactory = true; factoryid = i}
+                    if (g.type == "shop") {shophas = true}
+                }
+
+                if (shophas && hasfactory && !player.F.factoryisrunning) {
+                    return true
+                }
+                return false
+            },
+            onClick() {
+                if (this.canClick()) {
+                    layerF.runfactory()
+                }
+            },
+            display() {
+                return "(Movement time per conveyor: "+formatTime(player.F.movetime/1000)+")"
+            },
+            unlocked() {
+                return player.I.feature.f
+            },
+            style() {
+            },
+            
+        },
+        53: {
+            title() {return "End Launch"},
+            canClick() {
+                return player.F.factoryisrunning
+            },
+            onClick() {
+                player.F.factoryisrunning = false
+            },
+            display() {
+            },
+            unlocked() {
+                return player.I.feature.f
+            },
+            style() {
+            },
+            
+        },
+    },
+    grid: {
+        rows: 9, // If these are dynamic make sure to have a max value as well!
+        cols: 9,
+        getStartData(id) {
+            return {
+                type: "none",
+                color: "green",
+            }
+        },
+        getUnlocked(id) { // Default
+            return true
+        },
+        getCanClick(data, id) {
+            if (player.F.factoryisrunning) return false
+            let hasfactory = false
+            let shophas = false
+            let factoryid
+            for (i in player.F.grid){
+                let g = player.F.grid[i]
+                if (g.type == "factory") {hasfactory = true; factoryid = i}
+                if (g.type == "shop") {shophas = true}
+            }
+
+
+            if (player.F.factorytool == "conveyor" && player.F.conveyors > 0) {
+                return true
+            }
+            if (player.F.factorytool == "factory" && !hasfactory) {
+                return true
+            }
+            if (player.F.factorytool == "shop" && !shophas) {
+                return true
+            }
+            if (player.F.factorytool == "none") {
+                return true
+            }
+            return false
+        },
+        onClick(data, id) { 
+            let hasfactory = false
+            let shophas = false
+            let factoryid
+            for (i in player.F.grid){
+                let g = player.F.grid[i]
+                if (g.type == "factory") {hasfactory = true; factoryid = i}
+                if (g.type == "shop") {shophas = true}
+            }
+
+
+            let t = layerF.gettilenext(id)
+            if (player.F.factorytool == "conveyor" && player.F.conveyors > 0) {
+                if (getGridData("F", id).type != "conveyor") {
+                    player.F.conveyors--
+                    for (i in t) {
+                        console.log(t[i], t, i)
+                        if (getGridData("F", t[i]).type == "factory" || getGridData("F", t[i]).type == "none") {
+                            console.log("converyor")
+                            setGridDataObj("F", id, "type", "conveyor")
+                            setGridDataObj("F", id, "color", "red")
+                        }
+                    }
+                }
+            }
+            if (player.F.factorytool == "factory" && !hasfactory) {
+                setGridDataObj("F", id, "type", "factory")
+                setGridDataObj("F", id, "color", "blue")
+            }
+            if (player.F.factorytool == "shop" && !shophas) {
+                setGridDataObj("F", id, "type", "shop")
+                setGridDataObj("F", id, "color", "yellow")
+            }
+            if (player.F.factorytool == "none") {
+                if (getGridData("F", id).type == "conveyor") {
+                    player.F.conveyors++
+                }
+                setGridDataObj("F", id, "type", "none")
+                setGridDataObj("F", id, "color", "green")
+            }
+        },
+        getStyle(data, id) {
+
+            let x = {
+                width: 200/tmp.F.grid.rows+"px",
+                height: 200/tmp.F.grid.cols+"px",
+                backgroundColor: data.color,
+            }
+
+            if (!this.getCanClick(data, id) && x.backgroundColor == "green") {
+                x = {
+                    width: 200/tmp.F.grid.rows+"px",
+                    height: 200/tmp.F.grid.cols+"px",
+                }
+            }
+
+            return x
+        },
+        getDisplay(data, id) {
+            return id
+        },
+    },
+    popmult() {
+        let x = new Decimal(1.01)
+
+        x = x.add(buyableEffect("F", 23))
+        return x
     },
     tabFormat: {
         "Factory": {
@@ -1220,6 +1524,28 @@ addLayer("F", {
     
             unlocked() {return hasAchievement("Ach", 66)}
         },
+        "Factory Builder": {
+            content: [
+                ["display-text", function() { 
+                    return 'You have <h2 style="color: white; text-shadow: 0px 0px 10px white; display: inline;">' + format(player[this.layer].popularity, 2) + '</h2><span> Popularity</span><br>Each conveyor traveled increases popularity gain by <h2 style="color: white; text-shadow: 0px 0px 10px white; display: inline;">' + format(tmp[this.layer].popmult, 2) + 'x</h2><span>'
+                }],
+                ["display-text", function() { 
+                    return 'You will gain <h2 style="color: white; text-shadow: 0px 0px 10px white; display: inline;">' + format(player[this.layer].popularitygain, 2) + '</h2><span> Popularity on reaching Shop</span>'
+                }],
+                ["display-text", function() { 
+                    return 'You have <h2 style="color: white; text-shadow: 0px 0px 10px white; display: inline;">' + format(player[this.layer].conveyors, 2) + '</h2><span> Conveyors</span>'
+                }],
+                ["clickables",[5]],
+                "blank",
+                "grid",
+                "blank",
+                ["buyables", [2]]
+                
+
+            ],
+    
+            unlocked() {return player.I.feature.f}
+        }
     },
 })
 
@@ -1342,5 +1668,128 @@ let layerF = {
 
 
         
+    },
+    gettilenext(id) {
+        let l = String(id)
+        let n = []
+            //is side not 10
+
+
+        if (l == "109") {
+            n.push(108, 208, 209)
+        }
+        else if (l == "101") {
+            n.push(102, 202, 201)
+        }
+        else if (l == "909") {
+            n.push(908, 808, 809)
+        }
+        else if (l == "901") {
+            n.push(902, 802, 801)
+        }
+        //left
+        else if (l[2] == "1") {
+            n.push(Number([Number(l[0])-1,l[1],l[2]].join("")))
+            n.push(Number([Number(l[0])-1,l[1],Number(l[2])+1].join("")))
+            n.push(Number([l[0],l[1],Number(l[2])+1].join("")))
+            n.push(Number([Number(l[0])+1,l[1],Number(l[2])+1].join("")))
+            n.push(Number([Number(l[0])+1,l[1],l[2]].join("")))
+        }
+        //up
+        else if (l[0] == "1") {
+            n.push(Number([l[0],l[1],Number(l[2])-1].join("")))
+            n.push(Number([Number(l[0])+1,l[1],Number(l[2])-1].join("")))
+            n.push(Number([Number(l[0])+1,l[1],l[2]].join("")))
+            n.push(Number([Number(l[0])+1,l[1],Number(l[2])+1].join("")))
+            n.push(Number([l[0],l[1],Number(l[2])+1].join("")))
+        }
+        //right
+        else if (l[2] == "9") {
+            n.push(Number([Number(l[0])-1,l[1],l[2]].join("")))
+            n.push(Number([Number(l[0])-1,l[1],Number(l[2])-1].join("")))
+            n.push(Number([l[0],l[1],Number(l[2])-1].join("")))
+            n.push(Number([Number(l[0])+1,l[1],Number(l[2])-1].join("")))
+            n.push(Number([Number(l[0])+1,l[1],l[2]].join("")))
+        }
+        //down
+        else if (l[0] == "9"){
+            n.push(Number([l[0],l[1],Number(l[2])-1].join("")))
+            n.push(Number([Number(l[0])-1,l[1],Number(l[2])-1].join("")))
+            n.push(Number([Number(l[0])-1,l[1],l[2]].join("")))
+            n.push(Number([Number(l[0])-1,l[1],Number(l[2])+1].join("")))
+            n.push(Number([l[0],l[1],Number(l[2])+1].join("")))
+        }
+        else {
+            n.push(Number([l[0],l[1],Number(l[2])-1].join("")))
+            n.push(Number([Number(l[0])-1,l[1],Number(l[2])-1].join("")))
+            n.push(Number([Number(l[0])-1,l[1],l[2]].join("")))
+            n.push(Number([Number(l[0])-1,l[1],Number(l[2])+1].join("")))
+            n.push(Number([l[0],l[1],Number(l[2])+1].join("")))
+            n.push(Number([Number(l[0])+1,l[1],Number(l[2])+1].join("")))
+            n.push(Number([Number(l[0])+1,l[1],Number(l[2])-1].join("")))
+            n.push(Number([Number(l[0])+1,l[1],l[2]].join("")))
+        }
+        return n
+
+    },
+    runfactory() {
+        player.F.factoryisrunning = true
+        let hasfactory = false
+        let shophas = false
+        let factoryid
+        for (i in player.F.grid){
+            let g = player.F.grid[i]
+            if (g.type == "factory") {hasfactory = true; factoryid = i}
+            if (g.type == "shop") {shophas = true}
+        }
+
+        let colored = []
+        let reachedshop = false
+        function gettile(id) {
+            for (j in layerF.gettilenext(id)) {
+                let tile = layerF.gettilenext(id)[j]
+                new Promise((resolve) => {
+                        setTimeout(() => {
+                            resolve()
+                        }, player.F.movetime)
+                    }).then(() => {
+                        if (!player.F.factoryisrunning) {
+                            return
+                        }
+                        if (player.F.grid[tile].type == "conveyor" && player.F.grid[tile].color == "red" && !reachedshop) {
+                                setGridDataObj("F", tile, "color", "lime")
+                                colored.push(tile)
+                                gettile(tile)
+                                layerF.onconveyormove()
+                                return
+
+                        }
+                        if (player.F.grid[tile].type == "shop") {
+                            for (k in colored) {
+                                setGridDataObj("F", colored[k], "color", "red")
+                            }
+                            reachedshop = true
+                            player.F.factoryisrunning = false
+
+                            layerF.onlaunchfinish()
+                            return
+                        }
+                    }
+                    )
+            }
+        }
+
+        gettile(factoryid)
+
+
+
+
+    },
+    onconveyormove() {
+        player.F.popularitygain = player.F.popularitygain.times(tmp.F.popmult)
+    },
+    onlaunchfinish() {
+        player.F.popularity = player.F.popularity.add(player.F.popularitygain)
+        player.F.popularitygain = new Decimal(1)
     }
 }

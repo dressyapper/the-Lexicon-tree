@@ -8,11 +8,62 @@ addLayer("D", {
         mode: "Nil",
         nuhuh: false,
         ddunlock: false,
+        accel: new Decimal(0),
+        totalaccel: new Decimal(0),
+        cycle: new Decimal(0),
+
+        cycletime: 86400,
+        cycleper: 0,
     }},
     color: "rgb(0, 255, 0)",
     requires() {
         let req = new Decimal(1000)
         return req
+    },
+    update(diff) {
+        if (player.I.feature.d && player.D.totalaccel.gt(0)) {
+            if (player.D.cycleper + diff/player.D.cycletime >= 1) {
+                player.D.cycleper = 0
+                player.D.cycle = player.D.cycle.add(tmp.D.cyclegain)
+            }
+            else {
+                player.D.cycleper += diff/player.D.cycletime
+            }
+        }
+
+
+    
+        if (hasUpgrade("&", 14) && !(inChallenge("C", 14) || inChallenge("G", 15))) {
+            let autoupg = [11,12,13,14,15,21,22,23,24,25,26,31,32,33,34,35,36,41,42,43,44,45,46,51,52,53,54,55,56,9991]
+            for (i in autoupg) {
+                if (canAffordUpgrade("D", autoupg[i])) {
+                    buyUpgrade("D", autoupg[i])
+                }
+            }
+        }
+
+
+
+
+
+    },
+    cyclegain() {
+        let c = new Decimal(1)
+
+        if (player.D.cycletime <= 0.05) {
+            c = new Decimal(0.05).div(player.D.cycletime)
+        }
+
+        if (hasUpgrade("D", 66)) c = c.times(4)
+
+
+        
+
+        if (player.D.cycle.gte(30000)) {
+            c = c.div(player.D.cycle.div(30000).pow(2))
+        }
+
+        return c
     }, // Can be a function that takes requirement increases into account
     resource: "D", // Name of prestige currency
     baseResource: "C", // Name of resource prestige is based on
@@ -37,6 +88,9 @@ addLayer("D", {
         if (hasUpgrade("I", 23)) mult = mult.times(1e15)
         if (hasUpgrade("I", 121)) mult = mult.times(upgradeEffect("I", 121))
         if (player.I.feature.a) mult = mult.times(tmp.A.atomeff)
+        if (inChallenge("E", 12)) mult = mult.pow(0.01)
+        
+        if (player[this.layer].reachInf && !player.breakInf) mult = new Decimal(0)
         return mult
     },
     reachedinf() {
@@ -74,15 +128,17 @@ addLayer("D", {
         if (hasUpgrade("D", 15) && player.D.mode == "Dusk" && player.offTime) {pg = new Decimal(0.75)}
         if (hasUpgrade("E", 22)) pg = pg.add(0.25)
         if (hasUpgrade("I", 14)) pg = pg.add(0.1)
+
+        if (player[this.layer].reachInf && !player.breakinf) cangen = false
         return pg
     },
     autoUpgrade() {
-        return hasUpgrade("&", 14) && !(inChallenge("C", 14) || inChallenge("G", 15))
+        return false
     },
     /*effectDescription() {
         return ""
     },*/
-    branches: ["C", "D"],
+    branches: ["C"],
     row: 3, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
         {key: "d", description: "D: Reset for D", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
@@ -482,6 +538,198 @@ addLayer("D", {
             cost: new Decimal(1000),
             unlocked() {return hasUpgrade("D", 55) || hasAchievement("Ach", 74)},
         },
+        61: {
+            title: "Cyclical Swiftness",
+            description() {return "Each Cycle makes cycle time 1% faster for the first "+format(this.cap())+" cycles"},
+            cost: new Decimal(10),
+            effect() {
+                let eff = 1.01 ** player.D.cycle.toNumber()
+                if (eff >= this.effectCap()) {
+                    eff = this.effectCap()
+                    return eff
+                }
+                else {
+                    return eff
+                }
+            },
+            cap() {
+                let c = 75
+
+                if (hasMilestone("E", 1)) c = c * Math.min(player.E.highestescompletion.add(1).log(15).add(1), 1e100)
+
+                return c
+            },
+            effectCap() {
+                return 1.01 ** this.cap()
+            },
+            effectDisplay() {
+                if (this.effect() >= (this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+
+            currencyLayer: "D",
+            currencyInternalName: "cycle",
+            currencyDisplayName() {return "Cycles"},
+            unlocked() {return player.I.feature.d}
+        },
+        62: {
+            title: "Cyclical Bargaining",
+            description() {return "Each Cycle makes Day Cycle Accelerator 10% cheaper for the first "+format(this.cap())+" cycles"},
+            cost: new Decimal(10),
+            effect() {
+                let eff = 1.1 ** player.D.cycle.toNumber()
+                if (eff >= this.effectCap()) {
+                    eff = this.effectCap()
+                    return eff
+                }
+                else {
+                    return eff
+                }
+            },
+            cap() {
+                let c = 15
+
+                if (hasMilestone("E", 1)) c = c * Math.min(player.E.highestescompletion.add(1).log(15).add(1), 1e100)
+
+                return c
+            },
+            effectCap() {
+                return 1.1 ** this.cap()
+            },
+            effectDisplay() {
+                if (this.effect() >= (this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+
+            currencyLayer: "D",
+            currencyInternalName: "cycle",
+            currencyDisplayName() {return "Cycles"},
+            unlocked() {return player.I.feature.d}
+        },
+        63: {
+            title: "Cyclical Acceleration",
+            description() {return "Each Cycle makes Day Accelerators 1% cheaper for the first "+format(this.cap())+" cycles"},
+            cost: new Decimal(15),
+            effect() {
+                let eff = 1.01 ** player.D.cycle.toNumber()
+                if (eff >= this.effectCap()) {
+                    eff = this.effectCap()
+                    return eff
+                }
+                else {
+                    return eff
+                }
+            },
+            cap() {
+                let c = 100
+
+                if (hasMilestone("E", 1)) c = c * Math.min(player.E.highestescompletion.add(1).log(15).add(1), 1e100)
+
+                return c
+            },
+            effectCap() {
+                return 1.01 ** this.cap()
+            },
+            effectDisplay() {
+                if (this.effect() >= (this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+
+            currencyLayer: "D",
+            currencyInternalName: "cycle",
+            currencyDisplayName() {return "Cycles"},
+            unlocked() {return player.I.feature.d}
+        },
+        64: {
+            title: "Jack of all Accelerators",
+            description() {return "Total Day Accelerator makes Cycle Time, Day Cycle Accelerator cost, and Day Accelerator cost +0.01x (capped at "+format(this.cap())+" Total Day Accels)"},
+            cost: new Decimal(30),
+            effect() {
+                let eff = player.D.totalaccel.times(0.01).add(1)
+                if (eff.gte(this.effectCap())) {
+                    return this.effectCap()
+                }
+                else {
+                    return eff
+                }
+            },
+            cap() {
+                let c = new Decimal(500)
+
+                if (hasMilestone("E", 1)) c = c.times(player.E.highestescompletion.add(1).log(15).add(1).min(1e100))
+
+                return c
+            },
+            effectCap() {
+                return new Decimal(this.cap()).times(0.01).add(1)
+            },
+            effectDisplay() {
+                if (this.effect().gte(this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+
+            currencyLayer: "D",
+            currencyInternalName: "cycle",
+            currencyDisplayName() {return "Cycles"},
+            unlocked() {return player.I.feature.d}
+        },
+        65: {
+            title: "Acceleration Prime",
+            description() {return "Day Accelerator cost is reduced with cycle"},
+            cost: new Decimal(1500),
+            effect() {
+                let eff = new Decimal(10).pow(player.D.cycle.add(1).log(3))
+                if (eff.gte(this.effectCap())) {
+                    eff = this.effectCap()
+                    return eff
+                }
+                else {
+                    return eff
+                }
+            },
+            effectCap() {
+                return new Decimal("1e100")
+            },
+            effectDisplay() {
+                if (this.effect().gte(this.effectCap())) {
+                    return format(upgradeEffect(this.layer, this.id))+"x (CAPPED)"
+                }
+                else {
+                    return format(upgradeEffect(this.layer, this.id))+"x"
+                }
+            },
+
+            currencyLayer: "D",
+            currencyInternalName: "cycle",
+            currencyDisplayName() {return "Cycles"},
+            unlocked() {return player.I.feature.d}
+        },
+        66: {
+            title: "Complex upgrade",
+            description: "4x Cycles",
+            cost: new Decimal(10000),
+
+            currencyLayer: "D",
+            currencyInternalName: "cycle",
+            currencyDisplayName() {return "Cycles"},
+            unlocked() {return player.I.feature.d}
+        },
         9991: {
             title() {
                 if (player.D.mode == "Dawn") {
@@ -566,6 +814,99 @@ addLayer("D", {
             }
             
         },
+        21: {
+            title: "Purchase Day Accelerator",
+            canClick() {return player.D.points.gte(this.cost())},
+            onClick() {
+                if (player.D.points.gte(this.cost())) {
+                    player.D.points = player.D.points.sub(this.cost())
+                    player.D.accel = player.D.accel.add(1)
+                    player.D.totalaccel = player.D.totalaccel.add(1)
+                }
+            },
+            cost() {
+                let c = new Decimal(1e90)
+
+                if (hasUpgrade("D",63)) c = c.div(upgradeEffect("D", 63))
+                if (hasUpgrade("D",64)) c = c.div(upgradeEffect("D", 64))
+                if (hasUpgrade("D",65)) c = c.div(upgradeEffect("D", 65))
+                return c.times(new Decimal(1.1).pow(player.D.totalaccel))
+            },
+            display() {
+                return format(player.D.points)+"/"+format(this.cost())
+            },
+            unlocked() {
+                return player.I.feature.d
+            },
+            style() {
+                return {
+                    width: CSS.px(200)
+                }
+            }
+            
+        },
+    },
+    buyables: {
+        11: {
+            title: "Day Cycle Accelerator",
+            description: "35% less cycle time<br>",
+            purchaseLimit() {
+                let limit = new Decimal(250)
+
+                return limit.floor()
+            },
+            unlocked() {return player.I.feature.d},
+            cost(x) {
+                let c = x.div(5).floor().add(1).pow(x.sub(18).max(1).div(5).add(1))
+
+                if (hasUpgrade("D", 62)) c = c.div(upgradeEffect("D", 62))
+                if (hasUpgrade("D", 64)) c = c.div(upgradeEffect("D", 64))
+
+                return c
+            },
+            display() {
+                if (this.purchaseLimit()) {
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " DA" + "<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "/"+format(this.purchaseLimit())+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"%" 
+                }
+                else {
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " DA" + "<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"%"
+                }
+            },
+            canAfford() {
+                return player[this.layer].accel.gte(this.cost())
+            },
+            buy() {
+                if (player[this.layer].points.sign == -1) return
+                player[this.layer].accel = player[this.layer].accel.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+            },
+            effect(x) {
+                let eff = 1.35 ** x
+                return eff
+            },
+        },
+    },
+    cycletime() {
+        let c = 86400
+
+        c = c / buyableEffect("D", 11)
+        c = c / 1.15 ** Math.min(player.D.cycle.toNumber(), 30)
+        if (hasUpgrade("D", 61)) c = c / upgradeEffect("D", 61)
+        if (hasUpgrade("D", 64)) c = c / upgradeEffect("D", 64)
+
+
+
+
+
+
+
+
+
+
+
+
+
+        player.D.cycletime = c
     },
     infoboxes: {
         info: {
@@ -749,6 +1090,10 @@ addLayer("D", {
                 "blank",
                 ["display-text", function() {
                     let t = "<h2>Current effects:</h2><br>"
+
+                    if (player.I.feature.d) {
+                        t += "(boosted by cycles)<br><br>"
+                    }
                     let mode = player.D.mode
                     function text(txt) {
                         t += txt
@@ -756,22 +1101,22 @@ addLayer("D", {
                     }
 
                     if (mode == "Dawn") {
-                        text("LP is boosted by 2x")
+                        text("LP is boosted by "+format(new Decimal(2).times(player.D.cycle.add(1)))+"x")
                         text("Point gen is disabled offline<br>")
                         if (hasUpgrade("D", 12)) {
-                            text("Boost A based on reset time<br> Currently: "+format(new Decimal(player.A.resetTime).pow(0.01))+"x")
+                            text("Boost A based on reset time<br> Currently: "+format(new Decimal(player.A.resetTime).pow(new Decimal(0.01).times(player.D.cycle.add(1).min(1500))).min(1.79e308))+"x")
                             text("Lose A the longer your offline<br>")
                         }
                         if (hasUpgrade("D", 31)) {
-                            text("& boosts points while online<br> Currently: "+format(player["&"].points.add(1).log(100).add(1))+"x")
+                            text("& boosts points while online<br> Currently: "+format(player["&"].points.add(1).times(player.D.cycle.add(1)).log(100).add(1))+"x")
                             text("& divides points while offline<br> Currently: /"+format(player["&"].points.add(1).log(2).add(1))+"<br>")
                         }
                         if (hasUpgrade("D", 13)) {
-                            text("Boost B based on points<br> Currently: "+format(player.points.add(1).log(100000).add(1))+"x")
+                            text("Boost B based on points<br> Currently: "+format(player.points.times(player.D.cycle.add(1)).add(1).log(100000).add(1))+"x")
                             text("B divides points by offtime*(B^0.5) when offline<br>")
                         }
                         if (hasUpgrade("D", 14)) {
-                            text("C layer effect is 2x when online")
+                            text("C layer effect is "+format(new Decimal(2).times(player.D.cycle.add(1)))+"x when online")
                             text("C is square rooted when offline<br>")
                         }
                         if (hasUpgrade("D", 15)) {
@@ -783,14 +1128,14 @@ addLayer("D", {
                     }
                     else if (mode == "Dusk") {
                         text("LP is /10 when online")
-                        text("LP is 5x when offline<br>")
+                        text("LP is "+format(new Decimal(5).times(player.D.cycle.add(1)))+"x when offline<br>")
                         if (hasUpgrade("D", 12)) {
                             text("A is divided by 3")
                             text("You can passively generate A offline<br>")
                         }
                         if (hasUpgrade("D", 31)) {
                             text("& divides points while online<br> Currently: /"+format(player["&"].points.add(1).log(2).add(1)))
-                            text("& boosts points while offline<br> Currently: "+format(player["&"].points.add(1).log(100).add(1))+"x<br>")
+                            text("& boosts points while offline<br> Currently: "+format(player["&"].points.add(1).times(player.D.cycle.times(3).add(1)).log(100).add(1))+"x<br>")
                         }
                         if (hasUpgrade("D", 13)) {
                             text("B is divided by 7")
@@ -798,7 +1143,7 @@ addLayer("D", {
                         }
                         if (hasUpgrade("D", 14)) {
                             text("C is divided by 15")
-                            text("C layer effect is 3x when offline<br>")
+                            text("C layer effect is "+format(new Decimal(3).times(player.D.cycle.add(1)))+"x when offline<br>")
                         }
                         if (hasUpgrade("D", 15)) {
                             text("D is square rooted when online")
@@ -815,6 +1160,58 @@ addLayer("D", {
             ],
     
             unlocked() {return hasUpgrade("D", 11)}
+        },
+        "Day Cycle": {
+            content: [
+                "main-display",
+                "prestige-button",
+                "blank",
+                ["display-text", function() { 
+                    return 'You have <h2 style="color: lime; text-shadow: 0px 0px 10px lime; display: inline;">' + format(player.D.accel, 2) + '</h2> Day Accelerators<br>'
+                }],
+                ["display-text", function() { 
+                    return 'You have <h2 style="color: lime; text-shadow: 0px 0px 10px lime; display: inline;">' + format(player.D.cycle, 2) + '</h2> Day Cycles<br><p style="font-size:10px">(which is making day cycle 15% faster for each cycle for the first 30)'
+                }],
+                ["display-text", function() { 
+                    if (player.D.cycle.gte(30000)) {
+                        return 'You are gaining /'+format(player.D.cycle.div(30000).pow(2))+" less cycles"
+                    }
+                }],
+                "blank",
+                ["clickable", 21],
+                "blank",
+                ["display-text", function() {return "Time until next cycle: "+(player.D.cycletime >= 0.05 ? formatTime(player.D.cycletime - (player.D.cycletime * player.D.cycleper)) : "Instant")}],
+                "blank",
+                ["buyables",11],
+            ],
+    
+            unlocked() {return player.I.feature.d}
+        },
+        "Cyclical Upgrades": {
+            content: [
+                "main-display",
+                "prestige-button",
+                "blank",
+                ["display-text", function() { 
+                    return 'You have <h2 style="color: lime; text-shadow: 0px 0px 10px lime; display: inline;">' + format(player.D.accel, 2) + '</h2> Day Accelerators<br>'
+                }],
+                ["display-text", function() { 
+                    return 'You have <h2 style="color: lime; text-shadow: 0px 0px 10px lime; display: inline;">' + format(player.D.cycle, 2) + '</h2> Day Cycles<br><p style="font-size:10px">(which is making day cycle 15% faster for each cycle for the first 30)'
+                }],
+                ["display-text", function() { 
+                    if (player.D.cycle.gte(30000)) {
+                        return 'You are gaining /'+format(player.D.cycle.div(30000).pow(2))+" less cycles"
+                    }
+                }],
+                "blank",
+                ["clickable", 21],
+                "blank",
+                ["display-text", function() {return "Time until next cycle: "+(player.D.cycletime >= 0.05 ? formatTime(player.D.cycletime - (player.D.cycletime * player.D.cycleper)) : "Instant")}],
+                "blank",
+                ["upgrades",[6]],
+            ],
+    
+            unlocked() {return player.I.feature.d}
         },
     },
 

@@ -16,6 +16,7 @@ addLayer("E", {
         },
         autoenwhenperp: false,
         autoenwhenreset: false,
+        highestescompletion: new Decimal(0),
     }},
     autoUpgrade() {
         return hasUpgrade("&", 15) && !inChallenge("G", 21)
@@ -100,6 +101,8 @@ addLayer("E", {
         if (hasUpgrade("I", 121)) req = req.times(upgradeEffect("I", 121))
         if (player.I.feature.a) req = req.times(tmp.A.atomeff)
 
+        if (req.gte(1.79e308)) {req = new Decimal(1.79e308)}
+
         return req
     },
     getNextAt() {
@@ -135,8 +138,9 @@ addLayer("E", {
 
 
 
-
+        if ((player.E.reachInf || player.E.points.gte(1.79e308)) && !player.breakinf) pg = new Decimal(0)
         if (inChallenge("G", 13)) return new Decimal(0)
+        
         return pg
     
     },
@@ -163,9 +167,12 @@ addLayer("E", {
             }
         
 
-            if (hasUpgrade("E", 21)) {
+            if (hasUpgrade("E", 21) && (player.E.points.lt(1.79e308) && !player.breakinf)) {
                 addPoints("E", tmp.E.resetGain.times(pg).times(player.gameSpeed).add(1))
             } 
+
+
+
         }
         return cap
     },
@@ -174,11 +181,14 @@ addLayer("E", {
         return new Decimal(1)
     },
     effect() {
-        let effect = player.E.total.add(1).pow(0.9)
+        //something is getting E to 1.79e308 when refreshing fix it
+        let effect = player.E.total.add(1).pow(0.9).min(1e300)
+
+
         return effect
     },
     effectDescription() {
-        return "but your total is boosting LP by "+format(this.effect())+"x"
+        return "but your total is boosting LP by "+format(this.effect())+"x "+(this.effect().gte(1e300) ? "(CAPPED)" : "")
     },
     energizerCaps() {
         obj = {
@@ -226,7 +236,7 @@ addLayer("E", {
             }
         }
     },
-    branches: ["C", "D"],
+    branches: ["D"],
     row: 4, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
         {key: "e", description: "e: Reset for E", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
@@ -830,6 +840,74 @@ addLayer("E", {
                 return !hasUpgrade("$", 66)
             }
         },
+        12: {
+            name() {return "Electric State"},
+            challengeDescription() { 
+                let x = "All layers multipliers below E are ^0.01 and you cant earn Atoms"
+                return x
+            },
+            goalDescription() {
+                return "Get "+format(player.E.highestescompletion)+" LP"
+            },
+            canComplete(){
+                return player.points.gte(player.E.highestescompletion)
+            },
+            unlocked() { 
+                return player.I.feature.e
+            },
+            inChallengeEffect() {
+            },
+            rewardEffect(x) {
+                let c = x || player.E.highestescompletion
+                let eff = c.add(1).log("1e5").div(10)
+
+
+                return eff
+            },
+            currencyDisplayName: "points",
+            completionLimit: Infinity,
+            rewardDescription() {
+                let x = "The base for Atoms buff is increased based on LP on completion. Currently: +"+format(this.rewardEffect())+(this.canComplete() && inChallenge("E", 12) ? " -> +"+format(this.rewardEffect(player.points)) : "")
+                return x
+            },
+            onEnter() {
+                player.points = player.points
+            },
+            onComplete() {
+                if (player.points.gte(1e45)) {
+                    player.E.highestescompletion = new Decimal(1e45)
+                }
+                else {
+                    player.E.highestescompletion = player.points
+                }
+            },
+        },
+    },
+    milestones: {
+        1: {
+            requirementDescription: "1e10 ES Completion",
+            effectDescription() {return "Boost all I features (except atoms) below ES based on ES completion.<br>^"+format(player.E.highestescompletion.add(1).log(1e15).add(1))+" B power<br>"+format(player.E.highestescompletion.pow(0.1).max(1))+"x ) Sacrifice<br>"+format(player.E.highestescompletion.add(1).log(15).add(1).min(1e100))+"x (capped at 1e100)  Cycle and Day Accel based Cyclical upgrade cap"},
+            unlocked() {return true},
+            done() {return player.E.highestescompletion.gte(1e10)},
+        },
+        2: {
+            requirementDescription: "1e14 ES Completion",
+            effectDescription() {return "^1.25 LP when in ES"},
+            unlocked() {return true},
+            done() {return player.E.highestescompletion.gte(1e14)},
+        },
+        3: {
+            requirementDescription: "1e18 ES Completion",
+            effectDescription() {return "+200 % Cap<br>ES Completion divides C reqirement while in ES<br>Currently: /"+format(player.E.highestescompletion.add(1).log(10).pow(5))},
+            unlocked() {return true},
+            done() {return player.E.highestescompletion.gte(1e18)},
+        },
+        4: {
+            requirementDescription: "1e20 ES Completion",
+            effectDescription() {return "ES Atom boost boosts LP by ^1+x"},
+            unlocked() {return true},
+            done() {return player.E.highestescompletion.gte(1e20)},
+        },
     },
     tabFormat: {
         "Main": {
@@ -876,11 +954,23 @@ addLayer("E", {
                 "main-display",
                 "prestige-button",
                 "blank",
-                "challenges",
+                ["challenge", 11],
                 "blank",
             ],
 
             unlocked() {return hasUpgrade("E", 11) || (player.F.total.gte(1) && hasAchievement("Ach", 72))}
+        },
+        "Electric State": {
+            content: [
+                "main-display",
+                "prestige-button",
+                "blank",
+                ["challenge", 12],
+                "blank",
+                "milestones"
+            ],
+
+            unlocked() {return player.I.feature.e}
         },
     },
 })
