@@ -913,7 +913,7 @@ addLayer("F", {
             title: "Factory Workers",
             description: "30% less movement time",
             purchaseLimit() {
-                let limit = new Decimal(25)
+                let limit = new Decimal(15)
 
                 return limit.floor()
             },
@@ -948,7 +948,7 @@ addLayer("F", {
             title: "Factory Conveyor",
             description: "+1 Conveyor",
             purchaseLimit() {
-                let limit = new Decimal(79)
+                let limit = new Decimal(77)
 
                 return limit.floor()
             },
@@ -1322,6 +1322,38 @@ addLayer("F", {
             },
             onClick() {
                 player.F.factoryisrunning = false
+                let t = player.F.grid
+                for (i in t) {
+                    console.log(t, i)
+                    if (getGridData("F", i).type == "conveyor" || getGridData("F", i).color == "lime") {
+                        setGridDataObj("F", i, "type", "conveyor")
+                        setGridDataObj("F", i, "color", "red")
+                    }
+                }
+            },
+            display() {
+            },
+            unlocked() {
+                return player.I.feature.f
+            },
+            style() {
+            },
+            
+        },
+        54: {
+            title() {return "Clear Factory"},
+            canClick() {
+                return true
+            },
+            onClick() {
+                player.F.factoryisrunning = false
+                let t = player.F.grid
+                for (i in t) {
+                    setGridDataObj("F", i, "type", "none")
+                    setGridDataObj("F", i, "color", "green")
+                }
+                player.F.conveyors = Number(getBuyableAmount("F", 22))+2
+
             },
             display() {
             },
@@ -1383,13 +1415,19 @@ addLayer("F", {
 
 
             let t = layerF.gettilenext(id)
+
             if (player.F.factorytool == "conveyor" && player.F.conveyors > 0) {
-                if (getGridData("F", id).type != "conveyor") {
+                let conveyorsclose = 0
+                for (k in layerF.gettilenext(id)) {
+                    if (getGridData("F",layerF.gettilenext(id)[k]).type == "conveyor") {
+                        conveyorsclose++
+                    }
+                }
+                if (getGridData("F", id).type != "conveyor" && conveyorsclose < 3) {
                     player.F.conveyors--
                     for (i in t) {
                         console.log(t[i], t, i)
                         if (getGridData("F", t[i]).type == "factory" || getGridData("F", t[i]).type == "none") {
-                            console.log("converyor")
                             setGridDataObj("F", id, "type", "conveyor")
                             setGridDataObj("F", id, "color", "red")
                         }
