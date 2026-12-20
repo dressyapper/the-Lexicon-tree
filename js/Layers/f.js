@@ -32,6 +32,9 @@ addLayer("F", {
         popularity: new Decimal(0),
         movetime: 2500,//ms
         factoryisrunning: false,
+        autolaunch: false,
+        timeuntillaunch: 1000,
+        unlockedautolaunch: false,
 
     }},
     autoUpgrade() {
@@ -104,6 +107,16 @@ addLayer("F", {
         }
         else {
             player.F.fakefactories = player.F.points
+        }
+
+        if (player.F.timeuntillaunch - diff <= 0) {
+            player.F.timeuntillaunch = 0
+        }
+        else {
+            player.F.timeuntillaunch -= diff
+        }
+        if (player.F.unlockedautolaunch && player.F.autolaunch) {
+            layerF.runfactory()
         }
 
     },
@@ -857,7 +870,12 @@ addLayer("F", {
         }
     },
     milestones: {
-       
+        1: {
+            requirementDescription: "2e6 Popularity",
+            effectDescription: "Auto launch",
+            unlocked() {return true},
+            done() {return player.F.popularity.gte(2e6)},
+        },
     },
     buyables: {
         11: {
@@ -982,22 +1000,26 @@ addLayer("F", {
             title: "Factory Production Line",
             description: "+0.01x popularity gain per conveyor",
             purchaseLimit() {
-                let limit = new Decimal(19)
+                let limit = new Decimal(99)
 
                 return limit.floor()
             },
             unlocked() {return player.I.feature.f},
             cost(x) {
-                let c = new Decimal(30).times(x.add(1))
+                let c = new Decimal(5).times(new Decimal(1.2).pow(x.add(1)))
+
+                if (c.gte(10000)) {
+                    c = c.times(new Decimal(c).div(10000).pow(2.5))
+                }
 
                 return c
             },
             display() {
                 if (this.purchaseLimit()) {
-                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " Popularity" + "<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "/"+format(this.purchaseLimit())+"<br>Effect: "+format(buyableEffect(this.layer, this.id))+"%" 
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " Popularity" + "<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "/"+format(this.purchaseLimit())+"<br>Effect: +"+format(buyableEffect(this.layer, this.id))+"x" 
                 }
                 else {
-                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " Popularity" + "<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "<br>Effect: "+format(buyableEffect(this.layer, this.id))+"%"
+                    return ""+this.description+"<br>Cost: " + format(this.cost()) + " Popularity" + "<br>Bought: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "<br>Effect: +"+format(buyableEffect(this.layer, this.id))+"x"
                 }
             },
             canAfford() {
@@ -1364,6 +1386,28 @@ addLayer("F", {
             },
             
         },
+        54: {
+            title() {return "Auto Launch"},
+            canClick() {
+                if (player.F.popularity.gte(2e6)) {
+                    player.F.unlockedautolaunch = true
+                }
+                return player.F.unlockedautolaunch
+            },
+            onClick() {
+                player.F.autolaunch = !player.F.autolaunch
+
+            },
+            display() {
+                return (player.F.autolaunch ? "Enabled" : "Disabled") + !player.F.unlockedautolaunch ? "(you need 2e6 popularity)" : ""
+            },
+            unlocked() {
+                return player.I.feature.f
+            },
+            style() {
+            },
+            
+        },
     },
     grid: {
         rows: 9, // If these are dynamic make sure to have a max value as well!
@@ -1423,7 +1467,7 @@ addLayer("F", {
                         conveyorsclose++
                     }
                 }
-                if (getGridData("F", id).type != "conveyor" && conveyorsclose < 3) {
+                if (getGridData("F", id).type != "conveyor" && conveyorsclose <= 3) {
                     player.F.conveyors--
                     for (i in t) {
                         console.log(t[i], t, i)
@@ -1577,7 +1621,7 @@ addLayer("F", {
                 "blank",
                 "grid",
                 "blank",
-                ["buyables", [2]]
+                ["buyables", [2]],
                 
 
             ],
