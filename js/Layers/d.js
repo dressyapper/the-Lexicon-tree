@@ -654,7 +654,7 @@ addLayer("D", {
         },
         64: {
             title: "Jack of all Accelerators",
-            description() {return "Total Day Accelerator makes Cycle Time, Day Cycle Accelerator cost, and Day Accelerator cost +0.01x (capped at "+format(this.cap())+" Total Day Accels)"},
+            description() {return "Total Day Accelerator makes Cycle Time and Day Cycle Accelerator cost +0.01x (capped at "+format(this.cap())+" Total Day Accels)"},
             cost: new Decimal(30),
             effect() {
                 let eff = player.D.totalaccel.times(0.01).add(1)
@@ -828,7 +828,6 @@ addLayer("D", {
                 let c = new Decimal(1e90)
 
                 if (hasUpgrade("D",63)) c = c.div(upgradeEffect("D", 63))
-                if (hasUpgrade("D",64)) c = c.div(upgradeEffect("D", 64))
                 if (hasUpgrade("D",65)) c = c.div(upgradeEffect("D", 65))
                 return c.times(new Decimal(1.1).pow(player.D.totalaccel))
             },
