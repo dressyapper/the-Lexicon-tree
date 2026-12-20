@@ -911,7 +911,7 @@ addLayer("F", {
         },
         21: {
             title: "Factory Workers",
-            description: "15% less movement time",
+            description: "30% less movement time",
             purchaseLimit() {
                 let limit = new Decimal(25)
 
@@ -940,7 +940,7 @@ addLayer("F", {
                 setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
             },
             effect(x) {
-                let eff = 1.15 ** x
+                let eff = 1.30 ** x
                 return eff
             },
         },

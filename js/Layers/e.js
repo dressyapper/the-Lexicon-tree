@@ -904,7 +904,7 @@ addLayer("E", {
         },
         4: {
             requirementDescription: "1e20 ES Completion",
-            effectDescription() {return "ES Atom boost boosts LP by ^1+x"},
+            effectDescription() {return "ES Atom boost boosts LP by ^1+x when in ES"},
             unlocked() {return true},
             done() {return player.E.highestescompletion.gte(1e20)},
         },
