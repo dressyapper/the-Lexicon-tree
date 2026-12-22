@@ -36,6 +36,12 @@ addLayer("F", {
         timeuntillaunch: 1000,
         unlockedautolaunch: false,
 
+        factorybuildersaves: {
+            1: {},
+            2: {},
+            3: {},
+        }
+
     }},
     autoUpgrade() {
         return hasUpgrade("&", 16) && player.F.total.gte(1) && player.F.resetTime > 0.1
@@ -94,7 +100,6 @@ addLayer("F", {
                 pay = layerF.trading[player.F.currentTrading[i]].pay 
             }  
             if (player.F.product.sub(pay).lt(0)) {
-                console.log(player.F.product.toString(), pay.toString())
                 player.F.currentTrading.splice(i,1)
             }
             else {
@@ -191,6 +196,7 @@ addLayer("F", {
         if (hasUpgrade("I", 23)) {gen = gen.times(1e15)}
         if (hasUpgrade("I", 122)) {gen = gen.times(upgradeEffect("I", 122))}
         if (player.I.feature.a) gen = gen.times(tmp.A.atomeff)
+        if (inChallenge("G", 23)) mult = player.G.generators.f.effect(player.G.generators.f.level)
         player.F.generation = gen
     },
     gainMult() { // Calculate the exponent on main currency from bonuses
@@ -275,7 +281,7 @@ addLayer("F", {
     doReset(reset) {
         if (layers[reset].row <= this.row) return 
 
-        let keep = ["productname"]
+        let keep = ["productname", "factorybuildersaves"]
         let upg = player.F.upgrades
         let upgs = []
 
@@ -1346,7 +1352,6 @@ addLayer("F", {
                 player.F.factoryisrunning = false
                 let t = player.F.grid
                 for (i in t) {
-                    console.log(t, i)
                     if (getGridData("F", i).type == "conveyor" || getGridData("F", i).color == "lime") {
                         setGridDataObj("F", i, "type", "conveyor")
                         setGridDataObj("F", i, "color", "red")
@@ -1386,10 +1391,10 @@ addLayer("F", {
             },
             
         },
-        54: {
+        55: {
             title() {return "Auto Launch"},
             canClick() {
-                if (player.F.popularity.gte(2e6)) {
+                if (player.F.popularity.gte(50000)) {
                     player.F.unlockedautolaunch = true
                 }
                 return player.F.unlockedautolaunch
@@ -1399,7 +1404,84 @@ addLayer("F", {
 
             },
             display() {
-                return (player.F.autolaunch ? "Enabled" : "Disabled") + !player.F.unlockedautolaunch ? "(you need 2e6 popularity)" : ""
+                return (player.F.autolaunch ? "Enabled" : "Disabled") + !player.F.unlockedautolaunch ? "(you need 50000 popularity)" : ""
+            },
+            unlocked() {
+                return player.I.feature.f
+            },
+            style() {
+            },
+            
+        },
+        61: {
+            title() {return "Save"},
+            canClick() {
+                return true
+            },
+            onClick() {
+                player.F.factorybuildersaves[1] = [structuredClone(player.F.grid), player.F.conveyors]
+                let g = 0
+                let t = player.F.factorybuildersaves[1]
+            },
+            display() {
+                let g = 0
+                let t = player.F.factorybuildersaves[1][0]
+                for (i in t) {
+                    if (t[i].type == "conveyor") {
+                        g++;
+                    }
+                }
+                console.log(g)
+                return "Conveyors: "+g
+            },
+            unlocked() {
+                return player.I.feature.f
+            },
+            style() {
+            },
+            
+        },
+        62: {
+            title() {return "Load"},
+            canClick() {
+                return Object.keys(player.F.factorybuildersaves[1]).length != 0
+            },
+            onClick() {
+                player.F.grid = structuredClone(player.F.factorybuildersaves[1][0])
+                let g = 0
+                let t = player.F.grid
+                for (i in t) {
+                    if (t[i].type == "conveyor") {
+                        g++;
+                    }
+                }
+
+                player.F.conveyors = player.F.factorybuildersaves[1][1]
+
+                
+            },
+            display() {
+                if (Object.keys(player.F.factorybuildersaves[1]).length == 0) {
+                    return "You have not saved anything!"
+                }
+            },
+            unlocked() {
+                return player.I.feature.f
+            },
+            style() {
+            },
+            
+        },
+        63: {
+            title() {return "Clear"},
+            canClick() {
+                return true
+            },
+            onClick() {
+                player.F.factorybuildersaves[1] = {}
+                
+            },
+            display() {
             },
             unlocked() {
                 return player.I.feature.f
@@ -1470,7 +1552,6 @@ addLayer("F", {
                 if (getGridData("F", id).type != "conveyor" && conveyorsclose <= 3) {
                     player.F.conveyors--
                     for (i in t) {
-                        console.log(t[i], t, i)
                         if (getGridData("F", t[i]).type == "factory" || getGridData("F", t[i]).type == "none") {
                             setGridDataObj("F", id, "type", "conveyor")
                             setGridDataObj("F", id, "color", "red")
@@ -1620,6 +1701,8 @@ addLayer("F", {
                 ["clickables",[5]],
                 "blank",
                 "grid",
+                "blank",
+                ["clickables", [6]],
                 "blank",
                 ["buyables", [2]],
                 
@@ -1873,5 +1956,18 @@ let layerF = {
     onlaunchfinish() {
         player.F.popularity = player.F.popularity.add(player.F.popularitygain)
         player.F.popularitygain = new Decimal(1)
-    }
+    },
+    savefactory(slot) {
+        let t = player.F.grid
+        let s = []
+        for (i in t) {
+            if (getGridData("F", i).type != "none") {
+                s.push([t[i], i])
+            }
+        }
+
+        player.F.factorybuildersaves[slot] = s
+    }   
 }
+
+
