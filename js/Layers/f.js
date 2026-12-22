@@ -1350,6 +1350,7 @@ addLayer("F", {
             },
             onClick() {
                 player.F.factoryisrunning = false
+                player.F.popularitygain = new Decimal(1)
                 let t = player.F.grid
                 for (i in t) {
                     if (getGridData("F", i).type == "conveyor" || getGridData("F", i).color == "lime") {
@@ -1680,7 +1681,7 @@ addLayer("F", {
                 }],
                 "blank",
                 ["upgrades",[5]],
-                "buyables",
+                ["buyables", [1]],
                 
 
             ],
